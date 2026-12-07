@@ -1,38 +1,264 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YiStarLine</title>
-    <link rel="icon" type="image/png" href="ico.png">
-    <link rel="apple-touch-icon" href="ico.png">
-    <meta name="theme-color" content="#0b0f1a">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YiStarLine · Official Website</title>
+<meta name="description" content="YiStarLine 官方站点：全部正式开源项目一览，包含 YAUA、Mobph、Viskluke 等产品的官网入口与源码仓库。">
+<link rel="icon" type="image/png" href="ico.png">
+<link rel="apple-touch-icon" href="ico.png">
+<meta name="theme-color" content="#0b0f1a">
+<style>
+  :root{
+    --bg:#ffffff;--bg-soft:#f6f7fb;--bg-card:#ffffff;--fg:#0b0f1a;--fg-soft:#3d4658;
+    --muted:#6b7484;--line:#e6e8ef;--line-soft:#eef0f6;
+    --brand:#2563eb;--brand-ink:#1d4ed8;--brand-soft:#eaf0ff;--violet:#7c6cff;
+    --ok:#0f9d58;--shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -12px rgba(16,24,40,.18);
+    --radius:16px;--mono:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0a0c12;--bg-soft:#0f121a;--bg-card:#11141d;--fg:#eef1f7;--fg-soft:#c3cad8;
+    --muted:#8b94a7;--line:#20242f;--line-soft:#1a1e28;
+    --brand:#5b8cff;--brand-ink:#7aa2ff;--brand-soft:#151b2b;--violet:#9b8cff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.8);
+  }}
+  html[data-theme="dark"]{--bg:#0a0c12;--bg-soft:#0f121a;--bg-card:#11141d;--fg:#eef1f7;--fg-soft:#c3cad8;--muted:#8b94a7;--line:#20242f;--line-soft:#1a1e28;--brand:#5b8cff;--brand-ink:#7aa2ff;--brand-soft:#151b2b;--violet:#9b8cff;--shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.8)}
+  html[data-theme="light"]{--bg:#fff;--bg-soft:#f6f7fb;--bg-card:#fff;--fg:#0b0f1a;--fg-soft:#3d4658;--muted:#6b7484;--line:#e6e8ef;--line-soft:#eef0f6;--brand:#2563eb;--brand-ink:#1d4ed8;--brand-soft:#eaf0ff;--violet:#7c6cff;--shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -12px rgba(16,24,40,.18)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:80px}
+  body{background:var(--bg);color:var(--fg);line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{color:var(--brand-ink)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:16px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;color:var(--fg)}
+  .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--violet));color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800}
+  .nav-links{display:flex;gap:2px;margin-left:auto}
+  .nav-links a{color:var(--fg-soft);font-size:13.5px;padding:7px 10px;border-radius:8px}
+  .nav-links a:hover{background:var(--bg-soft);color:var(--fg)}
+  .icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg-card);color:var(--muted);display:grid;place-items:center;cursor:pointer;font-size:15px}
+  .icon-btn:hover{color:var(--fg)}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:9px 15px;font-size:13px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:.16s}
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{background:var(--brand-ink);color:#fff;transform:translateY(-1px)}
+  .btn-ghost{background:var(--bg-card);color:var(--fg);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--muted);color:var(--fg)}
+  .btn-sm{padding:6px 11px;font-size:12px;border-radius:8px}
+
+  .hero{padding:78px 0 46px;position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;inset:-45% 25% auto -10%;height:460px;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand) 16%,transparent),transparent);filter:blur(40px);z-index:-1}
+  h1{font-size:clamp(30px,4.6vw,46px);font-weight:800;letter-spacing:-.02em;margin:14px 0 12px;line-height:1.2}
+  h1 .grad{background:linear-gradient(100deg,var(--brand),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:16px;color:var(--fg-soft);max-width:56ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+
+  section{padding:18px 0 56px}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .sec-head h2{font-size:22px;font-weight:750;letter-spacing:-.01em}
+  .sec-head p{font-size:13.5px;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{min-width:0;background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;transition:.18s}
+  .card:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line));transform:translateY(-2px);box-shadow:var(--shadow)}
+  .card-top{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .card-top h3{font-size:15px;font-weight:700}
+  .tag{font-size:10.5px;font-weight:600;color:var(--muted);background:var(--bg-soft);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+  .tag.hot{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 35%,var(--line));background:var(--brand-soft)}
+  .card p{font-size:13px;color:var(--muted);flex:1}
+  .card-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .foot-note{margin-top:18px;font-size:12px;color:var(--muted)}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 54px}
+  .foot{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center;font-size:13px}
+  .foot a{color:var(--muted)}
+  .foot a:hover{color:var(--fg)}
+  .copy{font-size:12px;color:var(--muted);margin-top:14px}
+
+  @media (max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:620px){
+    .nav-links{display:none}
+    .grid{grid-template-columns:1fr}
+    .hero{padding:52px 0 34px}
+  }
+</style>
 </head>
 <body>
-    <h1>Welcome to YiStarLine Official Website</h1>
 
-    <h2>How to use our tools for free</h2>
-    <p>If you want to use our tools for free, You can type our file name after our website address in the address bar.</p>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><span class="mark">YS</span>YiStarLine</a>
+    <nav class="nav-links">
+      <a href="#projects">全部项目</a>
+      <a href="#games">游戏</a>
+      <a href="YAUA.html">YAUA</a>
+      <a href="Viskluke.html">Viskluke</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="icon-btn" id="theme" title="切换主题" aria-label="切换主题">◐</button>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</header>
 
-    <h3>How to type? </h3>
-    <p>This page is https://yistarline.icu/index.html</p>
-    <p>So, if you want to visit other pages, you can type like https://yistarline.icu/The_page_you_need_to_visit.html</p>
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow">YiStarLine Studio</span>
+      <h1>Welcome to <span class="grad">YiStarLine</span> Official Website</h1>
+      <p class="lead">欢迎来到 YiStarLine 官方站点。这里收录了我们的全部正式开源项目，每个项目都可以直接进入官网页面或查看源码。</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#projects">浏览全部项目</a>
+        <a class="btn btn-ghost" href="game.html">进入 YiStGame</a>
+        <a class="btn btn-ghost" href="https://github.com/STDEgood" target="_blank" rel="noopener">GitHub 主页</a>
+      </div>
+    </div>
+  </div>
 
-    <h4>Total of filenames</h4>
-    <p>Easily manage your original characters and world-building creations:<br>worldforge.html<br><br>Connect to the DeepSeek API for chatting:<br>API_DS8.html<br><br>Download our games:<br>game.html<br><br>Easily and quickly take notes:<br>YiStNote2.html</p>
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>全部正式项目</h2>
+          <p>按最近更新排序，共 8 个正式仓库</p>
+        </div>
+        <span class="tag">开源 · Open Source</span>
+      </div>
 
-    <h4>YiStarLine Account (YAUA)</h4>
-    <p>
-      Offline local account &amp; single sign-on for Windows and Android. All accounts stay on your own machine.
-      <br><b>Product page, screenshots and full integration guide:</b><br>
-      <a href="YAUA.html">YAUA.html</a>
-      <br><br><b>Download the latest release:</b><br>
-      <a href="https://github.com/STDEgood/YiStarLine-Account/releases/latest">github.com/STDEgood/YiStarLine-Account/releases/latest</a>
-    </p>
+      <div class="grid">
+        <article class="card">
+          <div class="card-top"><h3>YiStarLine Account</h3><span class="tag hot">推荐</span></div>
+          <p>YAUA：完全离线的本机统一账户与单点登录，Windows + Android 双端，数据只存在你自己电脑里。</p>
+          <div class="card-links">
+            <a class="btn btn-primary btn-sm" href="YAUA.html">官网 →</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/YiStarLine-Account" target="_blank" rel="noopener">源码</a>
+          </div>
+        </article>
 
-    <h5>Read our novel</h5>
-    <p>The Story of Star Ring(Criminal Investigation):<br>ZX.html<br><br>Yball Pic:<br><br>Yball.html</p>
+        <article class="card">
+          <div class="card-top"><h3>Viskluke</h3><span class="tag">JavaScript</span></div>
+          <p>免费开源的 Minecraft 启动器，轻量、可扩展，支持多版本与自定义实例。</p>
+          <div class="card-links">
+            <a class="btn btn-primary btn-sm" href="Viskluke.html">官网 →</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/Viskluke" target="_blank" rel="noopener">源码</a>
+          </div>
+        </article>
 
-    <h6>Tips</h6>
-    <p>The WorldForge and Novels are udating.Place wait</p>
+        <article class="card">
+          <div class="card-top"><h3>Mobph</h3><span class="tag">Python</span></div>
+          <p>一门为 Android 而生的声明式编程语言：写 <code>.mob</code>，直接编译成可安装的 APK。</p>
+          <div class="card-links">
+            <a class="btn btn-primary btn-sm" href="Mobph.html">官网 →</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/Mobph" target="_blank" rel="noopener">源码</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><h3>YiStarLine FileTypeChange</h3><span class="tag">Python</span></div>
+          <p>YiStarLine 文件格式转换器：85 种格式互转（文档 / 表格 / 图片 / 源码 / 安装包），支持 PPT 转可放映 EXE/APK。</p>
+          <div class="card-links">
+            <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/YiStarLineFileTypeChange" target="_blank" rel="noopener">源码</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><h3>bX7g</h3><span class="tag">Python</span></div>
+          <p>免费开源的 HTML 转 EXE 工具，把网页快速打包成独立的 Windows 程序。</p>
+          <div class="card-links">
+            <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/bX7g" target="_blank" rel="noopener">源码</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><h3>ARG</h3><span class="tag">HTML</span></div>
+          <p>网页互动项目，用纯前端实现完整的多页互动体验。</p>
+          <div class="card-links">
+            <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/ARG" target="_blank" rel="noopener">源码</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><h3>ARG_Game</h3><span class="tag">HTML</span></div>
+          <p>基于网页的小游戏项目，配套 ARG 世界观，可在浏览器直接游玩。</p>
+          <div class="card-links">
+            <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/ARG_Game" target="_blank" rel="noopener">源码</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><h3>YiStarLine Account（旧仓库）</h3><span class="tag">归档</span></div>
+          <p>YAUA 的历史仓库，保留 1.2 / 1.3 时期的提交记录，最新版本请查看上面的 YiStarLine Account。</p>
+          <div class="card-links">
+            <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/YiStarLineAccount" target="_blank" rel="noopener">源码</a>
+          </div>
+        </article>
+      </div>
+
+      <p class="foot-note">另有 <a href="https://github.com/STDEgood?tab=repositories" target="_blank" rel="noopener">PakePlus 等上游工具的镜像仓库</a>，属于第三方项目的本地备份，未列入本站正式项目。</p>
+    </div>
+  </section>
+
+  <section id="games">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>YiStGame · 游戏品牌</h2>
+          <p>YiStarLine Studio 旗下的轻量化小游戏</p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="game.html">进入游戏官网 →</a>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-top"><h3>YiS_Run</h3><span class="tag hot">最新</span></div>
+          <p>自研的轻松休闲型平台跳跃游戏，在传统玩法基础上加入了创新元素。</p>
+          <div class="card-links"><a class="btn btn-primary btn-sm" href="game.html">了解详情 →</a></div>
+        </article>
+        <article class="card">
+          <div class="card-top"><h3>Back But None 系列</h3><span class="tag">5 作</span></div>
+          <p>我们「最无聊」的游戏系列，一共 5 作，难度逐步升级。</p>
+          <div class="card-links"><a class="btn btn-ghost btn-sm" href="BackButNone.html">进入官网 →</a></div>
+        </article>
+        <article class="card">
+          <div class="card-top"><h3>笑人跑酷</h3><span class="tag">3 作</span></div>
+          <p>目前自由度最高的系列，一共 3 作，自由度逐步提升。</p>
+          <div class="card-links"><a class="btn btn-ghost btn-sm" href="LAG.html">进入官网 →</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="brand" style="font-size:13px;font-weight:600;color:var(--muted)"><span class="mark" style="width:24px;height:24px;border-radius:7px;font-size:9px">YS</span>YiStarLine Official</div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <a href="#projects">全部项目</a>
+        <a href="game.html">游戏</a>
+        <a href="YAUA.html">YAUA</a>
+        <a href="https://github.com/STDEgood" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="copy">© <span id="year">2026</span> YiStarLine Studio · 各项目遵循其仓库内的开源许可</div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var root=document.documentElement, saved=null;
+    try{saved=localStorage.getItem('ystl-site-theme')}catch(e){}
+    if(saved==='light'||saved==='dark')root.setAttribute('data-theme',saved);
+    var btn=document.getElementById('theme');
+    if(btn)btn.addEventListener('click',function(){
+      var cur=root.getAttribute('data-theme');
+      var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var next=cur?(cur==='dark'?'light':'dark'):(dark?'light':'dark');
+      root.setAttribute('data-theme',next);
+      try{localStorage.setItem('ystl-site-theme',next)}catch(e){}
+    });
+  })();
+  document.getElementById('year').textContent=new Date().getFullYear();
+</script>
 </body>
+</html>
