@@ -39,6 +39,7 @@
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth;scroll-padding-top:84px}
   body{
+    overflow-x:hidden;
     background:var(--bg);color:var(--fg);line-height:1.75;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
@@ -46,7 +47,8 @@
   a{color:var(--brand);text-decoration:none}
   a:hover{color:var(--brand-ink)}
   code,pre{font-family:var(--mono)}
-  img{display:block;max-width:100%}
+  img{display:block;max-width:100%;min-width:0}
+  .hero-grid>*,.shots figure,.step,.card{min-width:0}
   .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
   .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
   h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em}
@@ -137,12 +139,15 @@
   .doc p,.doc li{font-size:14px;color:var(--fg-soft)}
   .doc ul,.doc ol{margin:10px 0 10px 20px}
   .doc li{margin:4px 0}
-  .doc table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+  .doc table{width:100%;max-width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+  .doc td,.doc th,.doc td code{overflow-wrap:anywhere;word-break:break-word}
+  .docs>*{min-width:0}
   .doc th,.doc td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
   .doc th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
   .doc td code{font-size:12px;background:var(--bg-soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 
-  pre{background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-size:12.5px;line-height:1.65;color:var(--fg-soft)}
+  .doc{min-width:0}
+  pre{max-width:100%;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-size:12.5px;line-height:1.65;color:var(--fg-soft)}
   pre code{color:inherit;background:none;border:0;padding:0}
   .flow{background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--fg-soft);white-space:pre}
 
@@ -177,6 +182,10 @@
     .shots{columns:2}
     .docs{grid-template-columns:1fr}
     .toc{display:none}
+  }
+  @media (max-width:760px){
+    .doc table{display:block;overflow-x:auto}
+    .flow{font-size:11px}
   }
   @media (max-width:620px){
     .nav-links{display:none}
