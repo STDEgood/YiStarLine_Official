@@ -437,6 +437,20 @@
           <div class="note"><b>注意</b><div>默认情况下即使用户已授权过该产品，也会展示一次确认页（可勾选「记住此应用」）。需要完全静默请显式传 <code>prompt=none</code>。</div></div>
 
           <h2 id="d3">3. 前端发起授权</h2>
+          <h3>3.0 零代码接入（推荐）</h3>
+          <p>引入一个脚本、写一个按钮即可，SDK 会自动弹出授权窗口、把票据交回并提交给后端：</p>
+          <pre><code>&lt;script src="http://127.0.0.1:8600/yl-sso.js"
+        data-yl-app-id="ylc_你的应用ID"
+        data-yl-exchange="/sso/exchange"&gt;&lt;/script&gt;
+
+&lt;button data-yl-login&gt;使用 YiStarLine 登录&lt;/button&gt;</code></pre>
+          <p>想自己控制流程时，三行足够：</p>
+          <pre><code>const { ticket } = await YLAccount.login({ appId: 'ylc_你的应用ID' }); // redirectUri 默认当前页面
+await YLAccount.exchangeTicket({ exchange: '/sso/exchange', ticket });  // 后端兑换
+// 或者用现成按钮：YLAccount.button('#login', { appId, exchange })</code></pre>
+          <div class="note"><b>桌面 / CLI</b><div>Python 客户端提供一步登录：<code>YiStarLineSSO(app_id, secret).login_browser()</code>
+          自动起本地回调服务、打开浏览器、等回调、兑换身份，一次调用完成。</div></div>
+          
           <h3>3.1 使用浏览器 SDK</h3>
           <pre><code>&lt;script src="/yl-sso.js"&gt;&lt;/script&gt;
 &lt;button id="yl-login"&gt;使用 YiStarLine 登录&lt;/button&gt;
