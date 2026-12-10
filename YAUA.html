@@ -384,6 +384,7 @@
       <div class="docs">
         <aside class="toc">
           <strong>目录</strong>
+          <a href="#d0">0. 一个 .yaua 文件</a>
           <a href="#d1">1. 接入前准备</a>
           <a href="#d2">2. 登录流程</a>
           <a href="#d3">3. 前端发起授权</a>
@@ -398,6 +399,20 @@
         </aside>
 
         <div class="doc">
+          <h2 id="d0">0. 一个 .yaua 文件</h2>
+          <p>把「这个产品是谁」写进项目根目录的 <code>.yaua</code>，接入代码里就不会再出现 app_id、密钥和回调地址：</p>
+          <pre><code>{
+  "name": "YiStarLine Notes",
+  "code": "YLP-7K2M-9QRT-4WXZ",
+  "redirect": "http://127.0.0.1:{port}/sso/callback"
+}</code></pre>
+          <p>然后一行代码完成登录（Python）：</p>
+          <pre><code>import yaua
+
+user = yaua.login()          # 打开浏览器授权，返回 user
+print(user["display_name"])</code></pre>
+          <p>文件在 <b>开发者 → 我的应用 → 导出 .yaua</b> 生成；完整示例见仓库 <code>examples/yaua-demo</code>。</p>
+
           <h2 id="d1">1. 接入前准备</h2>
           <p>服务地址默认 <code>http://127.0.0.1:8600</code>，被占用时自动顺延到 8629。协议版本 <code>v1</code>。</p>
           <ol>
