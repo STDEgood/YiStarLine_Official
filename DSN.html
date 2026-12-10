@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Deepseek's Comeback Story</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin:0; padding:0; height:100%; background:#04050a; overflow:hidden; }
+  body { display:flex; align-items:center; justify-content:center;
+         font-family: Arial, "Microsoft YaHei", sans-serif;
+         overscroll-behavior:none; touch-action:none;
+         -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; }
+  #wrap { position:relative; line-height:0; }
+  canvas { display:block;
+           width:min(100vw, 133.3333vh);
+           height:min(75vw, 100vh);
+           background:#000; cursor:none;
+           border-radius:8px;
+           touch-action:none; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
+           box-shadow:0 0 40px rgba(0,120,255,.25), 0 0 120px rgba(180,0,255,.15); }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game" width="800" height="600"></canvas></div>
+<script>
+"use strict";
+
+/* =========================================================================
+   Deepseek's Comeback Story  —  从 pygame 版原封不动移植到 HTML5 Canvas
+   新增内容：
+     · Boss：Claude（使用 Claude 官方图标）
+     · 新技能：Gemini（使用 Gemini 官方图标）
+   所有品牌图标均内嵌为 SVG（离线可用，无需 images 文件夹）
+   ========================================================================= */
+
+/* ------------------------------------------------------------------ *
+ *  1. 官方品牌图标（SVG 源，来自 LobeHub Icons / Simple Icons 公开资源）
+ * ------------------------------------------------------------------ */
+const ICONS = {
+  deepseek: `<svg height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>DeepSeek</title><path d="M23.748 4.482c-.254-.124-.364.113-.512.234-.051.039-.094.09-.137.136-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.156-.708-.311-.955-.65-.172-.241-.219-.51-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.093.172.187.129.323-.082.28-.18.552-.266.833-.055.179-.137.217-.329.14a5.526 5.526 0 01-1.736-1.18c-.857-.828-1.631-1.742-2.597-2.458a11.365 11.365 0 00-.689-.471c-.985-.957.13-1.743.388-1.836.27-.098.093-.432-.779-.428-.872.004-1.67.295-2.687.684a3.055 3.055 0 01-.465.137 9.597 9.597 0 00-2.883-.102c-1.885.21-3.39 1.102-4.497 2.623C.082 8.606-.231 10.684.152 12.85c.403 2.284 1.569 4.175 3.36 5.653 1.858 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.133-.284 4.994-1.86.47.234.962.327 1.78.397.63.059 1.236-.03 1.705-.128.735-.156.684-.837.419-.961-2.155-1.004-1.682-.595-2.113-.926 1.096-1.296 2.746-2.642 3.392-7.003.05-.347.007-.565 0-.845-.004-.17.035-.237.23-.256a4.173 4.173 0 001.545-.475c1.396-.763 1.96-2.015 2.093-3.517.02-.23-.004-.467-.247-.588zM11.581 18c-2.089-1.642-3.102-2.183-3.52-2.16-.392.024-.321.471-.235.763.09.288.207.486.371.739.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.167-1.361-.802-2.5-1.86-3.301-3.307-.774-1.393-1.224-2.887-1.298-4.482-.02-.386.093-.522.477-.592a4.696 4.696 0 011.529-.039c2.132.312 3.946 1.265 5.468 2.774.868.86 1.525 1.887 2.202 2.891.72 1.066 1.494 2.082 2.48 2.914.348.292.625.514.891.677-.802.09-2.14.11-3.054-.614zm1-6.44a.306.306 0 01.415-.287.302.302 0 01.2.288.306.306 0 01-.31.307.303.303 0 01-.304-.308zm3.11 1.596c-.2.081-.399.151-.59.16a1.245 1.245 0 01-.798-.254c-.274-.23-.47-.358-.552-.758a1.73 1.73 0 01.016-.588c.07-.327-.008-.537-.239-.727-.187-.156-.426-.199-.688-.199a.559.559 0 01-.254-.078c-.11-.054-.2-.19-.114-.358.028-.054.16-.186.192-.21.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.391.451.462.576.685.914.176.265.336.537.445.848.067.195-.019.354-.25.452z" fill="#4D6BFE"></path></svg>`,
+  doubao: `<svg height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>Doubao</title><path d="M5.31 15.756c.172-3.75 1.883-5.999 2.549-6.739-3.26 2.058-5.425 5.658-6.358 8.308v1.12C1.501 21.513 4.226 24 7.59 24a6.59 6.59 0 002.2-.375c.353-.12.7-.248 1.039-.378.913-.899 1.65-1.91 2.243-2.992-4.877 2.431-7.974.072-7.763-4.5l.002.001z" fill="#1E37FC"></path><path d="M22.57 10.283c-1.212-.901-4.109-2.404-7.397-2.8.295 3.792.093 8.766-2.1 12.773a12.782 12.782 0 01-2.244 2.992c3.764-1.448 6.746-3.457 8.596-5.219 2.82-2.683 3.353-5.178 3.361-6.66a2.737 2.737 0 00-.216-1.084v-.002z" fill="#37E1BE"></path><path d="M14.303 1.867C12.955.7 11.248 0 9.39 0 7.532 0 5.883.677 4.545 1.807 2.791 3.29 1.627 5.557 1.5 8.125v9.201c.932-2.65 3.097-6.25 6.357-8.307.5-.318 1.025-.595 1.569-.829 1.883-.801 3.878-.932 5.746-.706-.222-2.83-.718-5.002-.87-5.617h.001z" fill="#A569FF"></path><path d="M17.305 4.961a199.47 199.47 0 01-1.08-1.094c-.202-.213-.398-.419-.586-.622l-1.333-1.378c.151.615.648 2.786.869 5.617 3.288.395 6.185 1.898 7.396 2.8-1.306-1.275-3.475-3.487-5.266-5.323z" fill="#1E37FC"></path></svg>`,
+  yuanbao: `<svg height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>Yuanbao</title><path d="M7.063 1.664C5.198 3.338 4.395 6.67 5.782 8.568c1.47 2.014 4.79 1.745 6.953.113 2.434-1.84 6.033-1.793 7.23.953.91 2.207.067 4.927-2.113 6.483-4.302 3.097-10.577 2.52-13.472-1.444-2.86-3.915-1.35-9.696 2.683-13.011v.002z" fill="#fff"></path><path d="M12.007.647C5.384.647.015 5.734.015 12.007s5.369 11.36 11.992 11.36C18.631 23.366 24 18.28 24 12.006 24 5.732 18.631.647 12.007.647zm5.846 15.472C13.55 19.216 7.275 18.64 4.38 14.675 1.521 10.759 3.03 4.979 7.064 1.664 5.199 3.338 4.396 6.67 5.782 8.568c1.47 2.014 4.791 1.745 6.954.112 2.433-1.838 6.032-1.792 7.23.954.91 2.207.067 4.926-2.113 6.483v.002z" fill="#00CC70"></path><path d="M14.801 14.904a.669.669 0 01-.536-.269l-1.02-1.37a.67.67 0 01.006-.806l1.02-1.328a.668.668 0 011.059.815l-.712.925.72.963a.67.67 0 01-.535 1.066l-.002.004zm-3.931-2.001c0 1.797-.356 2.135-1.16 2.135-.806 0-1.162-.338-1.162-2.135 0-1.796.357-2.134 1.161-2.134.805 0 1.162.338 1.162 2.134h-.001z" fill="#1C1C1C"></path></svg>`,
+  wenxin: `<svg height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>Wenxin</title><path d="M11.32 1.176a1.4 1.4 0 011.36 0l8.64 4.843c.421.234.68.67.68 1.141v9.68c0 .472-.259.908-.68 1.143l-8.64 4.84a1.4 1.4 0 01-1.36 0l-8.64-4.84A1.31 1.31 0 012 16.84V7.159c0-.471.259-.907.68-1.142l8.64-4.84zm7.42 13.839V8.227L12.002 12 12 19.551l6.059-3.394a1.31 1.31 0 00.68-1.142zM12.68 4.833a1.393 1.393 0 00-1.36 0L5.944 7.846c-.421.235-.68.67-.68 1.142v6.027c0 .47.259.905.68 1.142l2.795 1.566V11.09a1.546 1.546 0 00.221.79 1.527 1.527 0 01-.216-.834l.004-.094.02-.15.018-.084.017-.062.039-.117.062-.142.035-.065.081-.13.094-.122.084-.091.08-.075.125-.1.071-.048.134-.076 5.87-3.29-2.796-1.566z" fill="url(#lobe-icons-wenxin-_R_0_)"></path><path d="M12 11.088c0-.875-.73-1.584-1.631-1.584a1.66 1.66 0 00-.855.237c-.027.016-.055.033-.08.05a2.361 2.361 0 00-.123.093c-.022.02-.045.038-.066.059l-.048.045-.063.067c-.014.016-.028.031-.04.048a2.303 2.303 0 00-.094.125l-.042.069a1.7 1.7 0 00-.07.13l-.036.081a.764.764 0 00-.022.06c-.01.03-.02.058-.028.087l-.017.062a.883.883 0 00-.03.16c-.002.025-.007.05-.008.074a1.527 1.527 0 00.213.929c.302.508.85.792 1.414.792.277 0 .558-.068.814-.212l.815-.457v-.914L12 11.088z" fill="#012F8D"></path><defs><linearGradient id="lobe-icons-wenxin-_R_0_" x1="9.155%" x2="90.531%" y1="75.177%" y2="25.028%"><stop offset="0%" stop-color="#0A51C3"></stop><stop offset="100%" stop-color="#23A4FB"></stop></linearGradient></defs></svg>`,
+  chatgpt: `<svg fill="currentColor" fill-rule="evenodd" height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>OpenAI</title><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"></path></svg>`,
+  claude: `<svg height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>Claude</title><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg>`,
+  gemini: `<svg height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>Gemini</title><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="#3186FF"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-0-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-1-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-2-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-0-_R_0_" x1="7" x2="11" y1="15.5" y2="12"><stop stop-color="#08B962"></stop><stop offset="1" stop-color="#08B962" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-1-_R_0_" x1="8" x2="11.5" y1="5.5" y2="11"><stop stop-color="#F94543"></stop><stop offset="1" stop-color="#F94543" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-2-_R_0_" x1="3.5" x2="17.5" y1="13.5" y2="12"><stop stop-color="#FABC12"></stop><stop offset=".46" stop-color="#FABC12" stop-opacity="0"></stop></linearGradient></defs></svg>`
+};
+
+const RINGS = {
+  deepseek: { ring: '#4D6BFE' },
+  doubao:   { ring: '#1E37FC' },
+  yuanbao:  { ring: '#00CC70' },
+  wenxin:   { ring: '#2E8BF7' },
+  chatgpt:  { ring: '#10A37F', fill: '#FFFFFF' },
+  claude:   { ring: '#D97757' },
+  gemini:   { ring: '#A78BFA' }
+};
+
+const IMG = {};    // key -> HTMLImageElement
+const SPR = {};    // key -> 预渲染好的徽章画布
+
+/* ------------------------------------------------------------------ *
+ *  2. 基础常量 / 工具
+ * ------------------------------------------------------------------ */
+const WIDTH = 800, HEIGHT = 600;
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+canvas.width = WIDTH;
+canvas.height = HEIGHT;
+
+const WHITE = [255, 255, 255], BLACK = [0, 0, 0], RED = [255, 0, 0],
+      GREEN = [0, 255, 0], BLUE = [0, 120, 255], YELLOW = [255, 255, 0],
+      PURPLE = [180, 0, 255], ORANGE = [255, 165, 0], CYAN = [0, 255, 255],
+      PINK = [255, 105, 180], GOLD = [255, 215, 0], SILVER = [192, 192, 192],
+      VIOLET = [167, 139, 250];
+
+const FPS = 60;
+const PLAYER_SPEED = 5;
+const BULLET_SPEED = 10;
+const ENEMY_SPAWN_RATE = 60;
+
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+const choice = (arr) => arr[(Math.random() * arr.length) | 0];
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+
+/* ------------------------------------------------------------------ *
+ *  3. 图标加载与徽章贴图生成
+ * ------------------------------------------------------------------ */
+function normalizeSvg(svg, glyphFill) {
+  let s = svg.replace(/width="1em"/, 'width="256"').replace(/height="1em"/, 'height="256"');
+  if (glyphFill) s = s.replace(/fill="currentColor"/g, 'fill="' + glyphFill + '"');
+  return s;
+}
+
+function loadIcon(key) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(normalizeSvg(ICONS[key], RINGS[key].fill));
+  });
+}
+
+function makeBadgeSprite(img, ring, letter) {
+  const S = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+
+  // 外圈光晕
+  const halo = g.createRadialGradient(S / 2, S / 2, S * 0.34, S / 2, S / 2, S * 0.5);
+  halo.addColorStop(0, 'rgba(140,180,255,0.20)');
+  halo.addColorStop(1, 'rgba(140,180,255,0)');
+  g.fillStyle = halo;
+  g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); g.fill();
+
+  // 底盘
+  g.beginPath(); g.arc(S / 2, S / 2, S * 0.42, 0, Math.PI * 2);
+  g.fillStyle = '#0b0f1c';
+  g.fill();
+
+  // 品牌色描边
+  g.lineWidth = S * 0.05;
+  g.strokeStyle = ring;
+  g.stroke();
+
+  // 内圈高光
+  g.beginPath(); g.arc(S / 2, S / 2, S * 0.355, 0, Math.PI * 2);
+  g.lineWidth = S * 0.012;
+  g.strokeStyle = 'rgba(255,255,255,0.12)';
+  g.stroke();
+
+  // 图标本体
+  if (img) {
+    const gs = S * 0.56;
+    g.drawImage(img, (S - gs) / 2, (S - gs) / 2, gs, gs);
+  } else {
+    g.fillStyle = ring;
+    g.font = 'bold ' + (S * 0.4) + 'px Arial';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(letter, S / 2, S / 2 + 4);
+  }
+  return c;
+}
+
+/* ------------------------------------------------------------------ *
+ *  4. 粒子 / 轨迹 / 爆炸 / 冲击波 / 屏幕震动
+ * ------------------------------------------------------------------ */
+class Particle {
+  constructor(x, y, color, opt) {
+    opt = opt || {};
+    this.x = x; this.y = y; this.color = color;
+    this.speed = opt.speed !== undefined ? opt.speed : 2;
+    this.size = opt.size !== undefined ? opt.size : 3;
+    this.life = opt.life !== undefined ? opt.life : 30;
+    this.maxLife = this.life;
+    this.type = opt.type || 'circle';
+    this.gravity = opt.gravity || 0;
+    this.fade = opt.fade !== false;
+    this.glow = !!opt.glow;
+    const angle = Math.random() * Math.PI * 2;
+    this.vx = Math.cos(angle) * this.speed;
+    this.vy = Math.sin(angle) * this.speed;
+    this.rotation = rand(0, 360);
+    this.rotSpeed = rand(-5, 5);
+    this.originalSize = this.size;
+    this.prevX = x; this.prevY = y;
+  }
+
+  update() {
+    this.prevX = this.x; this.prevY = this.y;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy += this.gravity;
+    this.life -= 1;
+    this.rotation += this.rotSpeed;
+    if (this.fade) {
+      this.size = Math.max(0, this.originalSize * (this.life / this.maxLife));
+    } else {
+      const pulse = Math.sin(performance.now() / 100) * 0.5 + 0.5;
+      this.size = this.originalSize * (0.8 + 0.2 * pulse);
+    }
+  }
+
+  draw(g) {
+    if (this.size <= 0.2) return;
+    const alpha = this.fade ? Math.max(0, 255 * (this.life / this.maxLife)) : 255;
+    g.save();
+    g.globalAlpha = alpha / 255;
+    const col = rgba(this.color, 1);
+
+    if (this.type === 'circle') {
+      if (this.glow) {
+        for (let i = 3; i >= 1; i--) {
+          g.globalAlpha = (alpha / 255) * (0.12 * i);
+          g.fillStyle = col;
+          g.beginPath(); g.arc(this.x, this.y, this.size * (1 + i * 0.45), 0, Math.PI * 2); g.fill();
+        }
+        g.globalAlpha = alpha / 255;
+      }
+      g.fillStyle = col;
+      g.beginPath(); g.arc(this.x, this.y, this.size, 0, Math.PI * 2); g.fill();
+    } else if (this.type === 'star') {
+      g.translate(this.x, this.y);
+      g.rotate(this.rotation * Math.PI / 180);
+      g.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const ao = (this.rotation * 0 + i * 72) * Math.PI / 180;
+        const io = (i * 72 + 36) * Math.PI / 180;
+        const ox = Math.cos(ao) * this.size, oy = Math.sin(ao) * this.size;
+        const ix = Math.cos(io) * this.size * 0.5, iy = Math.sin(io) * this.size * 0.5;
+        if (i === 0) g.moveTo(ox, oy); else g.lineTo(ox, oy);
+        g.lineTo(ix, iy);
+      }
+      g.closePath();
+      g.fillStyle = col;
+      g.fill();
+    } else if (this.type === 'spark') {
+      g.translate(this.x, this.y);
+      g.rotate(this.rotation * Math.PI / 180);
+      g.strokeStyle = col;
+      g.lineWidth = Math.max(1, this.size / 2);
+      g.beginPath(); g.moveTo(-this.size, 0); g.lineTo(this.size, 0); g.stroke();
+    } else if (this.type === 'ring') {
+      g.strokeStyle = col;
+      g.lineWidth = 2;
+      g.beginPath(); g.arc(this.x, this.y, Math.max(0.5, this.size), 0, Math.PI * 2); g.stroke();
+    } else if (this.type === 'square') {
+      g.translate(this.x, this.y);
+      g.rotate(this.rotation * Math.PI / 180);
+      g.fillStyle = col;
+      g.fillRect(-this.size, -this.size, this.size * 2, this.size * 2);
+    }
+    g.restore();
+  }
+
+  isDead() { return this.life <= 0; }
+}
+
+class Trail {
+  constructor(x, y, color, maxPoints, width) {
+    this.points = [[x, y]];
+    this.color = color;
+    this.maxPoints = maxPoints || 20;
+    this.width = width || 5;
+  }
+  update(x, y) {
+    this.points.push([x, y]);
+    if (this.points.length > this.maxPoints) this.points.shift();
+  }
+  draw(g) {
+    if (this.points.length < 2) return;
+    g.save();
+    g.lineCap = 'round';
+    for (let i = 0; i < this.points.length - 1; i++) {
+      const t = i / this.points.length;
+      g.globalAlpha = Math.max(0.02, t * 0.9);
+      g.strokeStyle = rgba(this.color, 1);
+      g.lineWidth = Math.max(1, this.width * t);
+      g.beginPath();
+      g.moveTo(this.points[i][0], this.points[i][1]);
+      g.lineTo(this.points[i + 1][0], this.points[i + 1][1]);
+      g.stroke();
+    }
+    g.restore();
+  }
+}
+
+class Explosion {
+  constructor(x, y, size, color, particleCount) {
+    this.x = x; this.y = y;
+    this.size = size === undefined ? 50 : size;
+    this.particles = [];
+    this.life = 30;
+    this.maxLife = 30;
+    if (!color) color = choice([RED, ORANGE, YELLOW, PURPLE, CYAN]);
+    const count = particleCount === undefined ? 50 : particleCount;
+    for (let i = 0; i < count; i++) {
+      this.particles.push(new Particle(x, y, color, {
+        speed: rand(1, 8),
+        size: rand(2, 8),
+        life: randInt(20, 50),
+        type: choice(['circle', 'star', 'spark', 'ring', 'square']),
+        gravity: rand(-0.05, 0.1),
+        glow: Math.random() < 0.3
+      }));
+    }
+  }
+  update() {
+    this.life -= 1;
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.update();
+      if (p.isDead()) this.particles.splice(i, 1);
+    }
+  }
+  draw(g) { for (const p of this.particles) p.draw(g); }
+  isDead() { return this.life <= 0 || this.particles.length === 0; }
+}
+
+class Shockwave {
+  constructor(x, y, color, maxRadius, speed) {
+    this.x = x; this.y = y;
+    this.color = color || WHITE;
+    this.radius = 5;
+    this.maxRadius = maxRadius || 100;
+    this.speed = speed || 5;
+    this.life = this.maxRadius / this.speed;
+  }
+  update() {
+    this.radius += this.speed;
+    this.life -= 1;
+  }
+  draw(g) {
+    const alpha = Math.max(0, 255 * (1 - this.radius / this.maxRadius));
+    if (alpha <= 0) return;
+    g.save();
+    g.globalAlpha = alpha / 255;
+    g.strokeStyle = rgba(this.color, 1);
+    g.lineWidth = 3;
+    g.beginPath(); g.arc(this.x, this.y, this.radius, 0, Math.PI * 2); g.stroke();
+    g.restore();
+  }
+  isDead() { return this.radius >= this.maxRadius; }
+}
+
+class ScreenShake {
+  constructor() { this.intensity = 0; this.duration = 0; }
+  start(intensity, duration) {
+    this.intensity = intensity === undefined ? 10 : intensity;
+    this.duration = duration === undefined ? 10 : duration;
+  }
+  update() {
+    if (this.duration > 0) {
+      this.duration -= 1;
+      return [randInt(-this.intensity, this.intensity), randInt(-this.intensity, this.intensity)];
+    }
+    return [0, 0];
+  }
+  isActive() { return this.duration > 0; }
+}
+
+/* ------------------------------------------------------------------ *
+ *  5. 精灵绘制辅助
+ * ------------------------------------------------------------------ */
+function drawSprite(g, key, cx, cy, size, angle) {
+  const s = SPR[key];
+  if (!s) {
+    g.fillStyle = '#1a2138';
+    g.beginPath(); g.arc(cx, cy, size / 2, 0, Math.PI * 2); g.fill();
+    return;
+  }
+  if (angle) {
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(angle);
+    g.drawImage(s, -size / 2, -size / 2, size, size);
+    g.restore();
+  } else {
+    g.drawImage(s, cx - size / 2, cy - size / 2, size, size);
+  }
+}
+
+function roundRectPath(g, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+/* ------------------------------------------------------------------ *
+ *  6. 玩家
+ * ------------------------------------------------------------------ */
+class Player {
+  constructor() {
+    this.x = WIDTH / 2;
+    this.y = HEIGHT / 2;
+    this.speed = PLAYER_SPEED;
+    this.health = 100;
+    this.maxHealth = 100;
+    this.cooldown = 0;
+    this.score = 0;
+    this.invulnerable = 0;
+    this.radius = 20;
+    this.trail = new Trail(this.x, this.y, CYAN, 25, 6);
+    this.glowParticles = [];
+  }
+
+  move(dx, dy) {
+    this.x = clamp(this.x + dx * this.speed, 20, WIDTH - 20);
+    this.y = clamp(this.y + dy * this.speed, 20, HEIGHT - 20);
+    this.trail.update(this.x, this.y);
+    if (dx !== 0 || dy !== 0) {
+      for (let i = 0; i < 3; i++) {
+        this.glowParticles.push(new Particle(this.x, this.y, CYAN, {
+          speed: rand(0.1, 0.5), size: rand(2, 4), life: randInt(10, 20),
+          type: 'circle', glow: true
+        }));
+      }
+    }
+  }
+
+  // 朝指定方向开一枪（冷却由调用方管理，便于多点触控各自计时）
+  shootAt(angle) {
+    const over = skill.overdrive > 0;
+    if (over) {
+      bullets.push(new Bullet(this.x, this.y, angle - 0.16, 'gemini'));
+      bullets.push(new Bullet(this.x, this.y, angle, 'gemini'));
+      bullets.push(new Bullet(this.x, this.y, angle + 0.16, 'gemini'));
+    } else {
+      bullets.push(new Bullet(this.x, this.y, angle, 'normal'));
+    }
+    const flashColor = over ? VIOLET : YELLOW;
+    for (let i = 0; i < (over ? 20 : 15); i++) {
+      const p = new Particle(this.x, this.y, flashColor, {
+        speed: rand(1, 3), size: rand(2, 5), life: randInt(5, 15),
+        type: 'circle', glow: true
+      });
+      p.vx = Math.cos(angle) * p.speed;
+      p.vy = Math.sin(angle) * p.speed;
+      this.glowParticles.push(p);
+    }
+  }
+
+  // PC：跟随鼠标瞄准 + 全局冷却
+  shoot() {
+    if (this.cooldown > 0) return;
+    const angle = Math.atan2(mouse.y - this.y, mouse.x - this.x);
+    this.shootAt(angle);
+    this.cooldown = skill.overdrive > 0 ? 8 : 10;
+  }
+
+  update() {
+    if (this.cooldown > 0) this.cooldown--;
+    if (this.invulnerable > 0) this.invulnerable--;
+    for (let i = this.glowParticles.length - 1; i >= 0; i--) {
+      const p = this.glowParticles[i];
+      p.update();
+      if (p.isDead()) this.glowParticles.splice(i, 1);
+    }
+    if (this.glowParticles.length > 280) {
+      this.glowParticles.splice(0, this.glowParticles.length - 280);
+    }
+  }
+
+  draw(g) {
+    this.trail.draw(g);
+    for (const p of this.glowParticles) p.draw(g);
+
+    // 无敌闪烁
+    if (this.invulnerable <= 0 || this.invulnerable % 10 < 5) {
+      const R = 34;
+      const aura = g.createRadialGradient(this.x, this.y, 6, this.x, this.y, R);
+      aura.addColorStop(0, 'rgba(0,160,255,0.55)');
+      aura.addColorStop(0.55, 'rgba(0,120,255,0.22)');
+      aura.addColorStop(1, 'rgba(0,120,255,0)');
+      g.fillStyle = aura;
+      g.beginPath(); g.arc(this.x, this.y, R, 0, Math.PI * 2); g.fill();
+
+      drawSprite(g, 'deepseek', this.x, this.y, 40);
+    }
+
+    // 生命条
+    g.fillStyle = rgba(RED, 1);
+    g.fillRect(this.x - 25, this.y - 35, 50, 10);
+    g.fillStyle = rgba(GREEN, 1);
+    g.fillRect(this.x - 25, this.y - 35, 50 * Math.max(0, this.health / 100), 10);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  7. 子弹
+ * ------------------------------------------------------------------ */
+const BULLET_KINDS = {
+  normal: { speed: BULLET_SPEED, damage: 10, radius: 10, size: 20, color: YELLOW, trail: 15, width: 4 },
+  gemini: { speed: 12,           damage: 22, radius: 12, size: 26, color: VIOLET, trail: 18, width: 5 },
+  shard:  { speed: 13,           damage: 40, radius: 14, size: 30, color: VIOLET, trail: 20, width: 6 }
+};
+
+class Bullet {
+  constructor(x, y, angle, kind) {
+    this.kind = kind || 'normal';
+    const def = BULLET_KINDS[this.kind] || BULLET_KINDS.normal;
+    this.x = x; this.y = y; this.angle = angle;
+    this.speed = def.speed;
+    this.damage = def.damage;
+    this.radius = def.radius;
+    this.size = def.size;
+    this.color = def.color;
+    this.trail = new Trail(x, y, def.color, def.trail, def.width);
+    this.glowParticles = [];
+    this.life = 240;
+  }
+
+  update() {
+    this.x += Math.cos(this.angle) * this.speed;
+    this.y += Math.sin(this.angle) * this.speed;
+    this.trail.update(this.x, this.y);
+    this.life--;
+
+    for (let i = 0; i < 2; i++) {
+      this.glowParticles.push(new Particle(this.x, this.y, this.color, {
+        speed: rand(0.1, 0.3), size: rand(1, 3), life: randInt(5, 15),
+        type: 'circle', glow: true
+      }));
+    }
+    for (let i = this.glowParticles.length - 1; i >= 0; i--) {
+      const p = this.glowParticles[i];
+      p.update();
+      if (p.isDead()) this.glowParticles.splice(i, 1);
+    }
+    if (this.glowParticles.length > 30) this.glowParticles.splice(0, this.glowParticles.length - 30);
+  }
+
+  draw(g) {
+    this.trail.draw(g);
+    for (const p of this.glowParticles) p.draw(g);
+
+    const R = this.size * 0.9;
+    const glow = g.createRadialGradient(this.x, this.y, 2, this.x, this.y, R);
+    glow.addColorStop(0, rgba(this.color, 0.55));
+    glow.addColorStop(1, rgba(this.color, 0));
+    g.fillStyle = glow;
+    g.beginPath(); g.arc(this.x, this.y, R, 0, Math.PI * 2); g.fill();
+
+    const sprite = this.kind === 'normal' ? 'yuanbao' : 'gemini';
+    drawSprite(g, sprite, this.x, this.y, this.size, this.angle + Math.PI / 2);
+  }
+
+  isOffScreen() {
+    return this.x < 0 || this.x > WIDTH || this.y < 0 || this.y > HEIGHT;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  8. 敌人
+ * ------------------------------------------------------------------ */
+const ENEMY_TYPES = {
+  1: { sprite: 'doubao',  size: 30, speed: 2.0, health: 20, damage: 10, points: 10, color: RED,    name: 'DOUBAO' },
+  2: { sprite: 'chatgpt', size: 40, speed: 3.5, health: 15, damage: 15, points: 20, color: GREEN,  name: 'ChatGPT' },
+  3: { sprite: 'wenxin',  size: 50, speed: 1.5, health: 50, damage: 25, points: 50, color: PURPLE, name: 'wenxinyiyan' }
+};
+
+class Enemy {
+  constructor(type) {
+    const def = ENEMY_TYPES[type] || ENEMY_TYPES[1];
+    this.type = type;
+    this.def = def;
+    this.sprite = def.sprite;
+    this.size = def.size;
+    this.speed = def.speed;
+    this.health = def.health;
+    this.maxHealth = def.health;
+    this.damage = def.damage;
+    this.points = def.points;
+    this.color = def.color;
+
+    // 从屏幕边缘生成
+    const side = randInt(1, 4);
+    if (side === 1) { this.x = randInt(0, WIDTH); this.y = -this.size; }
+    else if (side === 2) { this.x = WIDTH + this.size; this.y = randInt(0, HEIGHT); }
+    else if (side === 3) { this.x = randInt(0, WIDTH); this.y = HEIGHT + this.size; }
+    else { this.x = -this.size; this.y = randInt(0, HEIGHT); }
+
+    this.trail = new Trail(this.x, this.y, this.color, 10, 2);
+    this.glowParticles = [];
+  }
+
+  update(px, py) {
+    const angle = Math.atan2(py - this.y, px - this.x);
+    this.x += Math.cos(angle) * this.speed;
+    this.y += Math.sin(angle) * this.speed;
+    this.trail.update(this.x, this.y);
+
+    if (Math.random() < 0.3) {
+      this.glowParticles.push(new Particle(this.x, this.y, this.color, {
+        speed: rand(0.1, 0.5), size: rand(1, 3), life: randInt(10, 20), type: 'circle'
+      }));
+    }
+    for (let i = this.glowParticles.length - 1; i >= 0; i--) {
+      const p = this.glowParticles[i];
+      p.update();
+      if (p.isDead()) this.glowParticles.splice(i, 1);
+    }
+  }
+
+  draw(g) {
+    this.trail.draw(g);
+    for (const p of this.glowParticles) p.draw(g);
+
+    const R = this.size * 0.72;
+    const aura = g.createRadialGradient(this.x, this.y, R * 0.2, this.x, this.y, R);
+    aura.addColorStop(0, rgba(this.color, 0.45));
+    aura.addColorStop(1, rgba(this.color, 0));
+    g.fillStyle = aura;
+    g.beginPath(); g.arc(this.x, this.y, R, 0, Math.PI * 2); g.fill();
+
+    drawSprite(g, this.sprite, this.x, this.y, this.size);
+
+    // 生命条
+    const bw = Math.max(26, this.size);
+    const bx = this.x - bw / 2;
+    const by = this.y - this.size / 2 - 10;
+    g.fillStyle = rgba(RED, 0.9);
+    g.fillRect(bx, by, bw, 5);
+    g.fillStyle = rgba(GREEN, 0.95);
+    g.fillRect(bx, by, bw * (this.health / this.maxHealth), 5);
+  }
+
+  collidesWith(x, y, radius) {
+    return Math.hypot(this.x - x, this.y - y) < (this.size / 2 + radius);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  9. Boss：Claude
+ * ------------------------------------------------------------------ */
+class Boss {
+  constructor() {
+    this.size = 110;
+    this.x = WIDTH / 2;
+    this.y = -this.size;
+    this.maxHealth = 600;
+    this.health = 600;
+    this.damage = 25;
+    this.points = 500;
+    this.color = ORANGE;
+    this.entering = true;
+    this.t = 0;
+    this.shootTimer = 100;
+    this.burstTimer = 280;
+    this.hitFlash = 0;
+    this.trail = new Trail(this.x, this.y, ORANGE, 14, 6);
+    this.glowParticles = [];
+  }
+
+  update() {
+    this.t++;
+    this.trail.update(this.x, this.y);
+
+    if (this.entering) {
+      this.y += 2.4;
+      if (this.y >= 150) { this.y = 150; this.entering = false; }
+      return;
+    }
+
+    // 悬浮巡航
+    const tx = WIDTH / 2 + Math.cos(this.t * 0.012) * 260;
+    const ty = 150 + Math.sin(this.t * 0.021) * 45;
+    this.x += (tx - this.x) * 0.02;
+    this.y += (ty - this.y) * 0.02;
+
+    if (Math.random() < 0.6) {
+      this.glowParticles.push(new Particle(
+        this.x + rand(-32, 32), this.y + rand(-32, 32), ORANGE, {
+          speed: rand(0.2, 0.9), size: rand(1.5, 3.5), life: randInt(20, 40),
+          type: 'circle', glow: true
+        }));
+    }
+    for (let i = this.glowParticles.length - 1; i >= 0; i--) {
+      const p = this.glowParticles[i];
+      p.update();
+      if (p.isDead()) this.glowParticles.splice(i, 1);
+    }
+    if (this.glowParticles.length > 160) {
+      this.glowParticles.splice(0, this.glowParticles.length - 160);
+    }
+
+    if (this.hitFlash > 0) this.hitFlash--;
+
+    // 三连射
+    this.shootTimer--;
+    if (this.shootTimer <= 0) {
+      const rage = this.health < this.maxHealth * 0.5;
+      this.shootTimer = rage ? 62 : 88;
+      const base = Math.atan2(player.y - this.y, player.x - this.x);
+      for (let i = -1; i <= 1; i++) {
+        enemyBullets.push(new EnemyBullet(this.x, this.y + 18, base + i * 0.2, 3.4, 10));
+      }
+      explosions.push(new Explosion(this.x, this.y + 18, 24, ORANGE, 12));
+    }
+
+    // 半血狂暴：环形弹幕
+    if (this.health < this.maxHealth * 0.5) {
+      this.burstTimer--;
+      if (this.burstTimer <= 0) {
+        this.burstTimer = 240;
+        const n = 14;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + rand(-0.05, 0.05);
+          enemyBullets.push(new EnemyBullet(this.x, this.y, a, 2.8, 8));
+        }
+        explosions.push(new Explosion(this.x, this.y, 60, ORANGE, 26));
+        shockwaves.push(new Shockwave(this.x, this.y, ORANGE, 220, 8));
+        screenShake.start(7, 14);
+      }
+    }
+  }
+
+  draw(g) {
+    this.trail.draw(g);
+    for (const p of this.glowParticles) p.draw(g);
+
+    const t = performance.now() / 1000;
+
+    // 旋转虚线光环
+    g.save();
+    g.translate(this.x, this.y);
+    g.rotate(t * 0.6);
+    g.strokeStyle = 'rgba(217,119,87,0.55)';
+    g.lineWidth = 3;
+    g.setLineDash([18, 14]);
+    g.beginPath(); g.arc(0, 0, this.size * 0.66, 0, Math.PI * 2); g.stroke();
+    g.setLineDash([]);
+    g.restore();
+
+    // 呼吸光环
+    g.save();
+    g.globalAlpha = 0.5 + 0.5 * Math.sin(t * 3);
+    g.strokeStyle = 'rgba(255,140,90,0.55)';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(this.x, this.y, this.size * 0.56, 0, Math.PI * 2); g.stroke();
+    g.restore();
+
+    // 底光
+    const aura = g.createRadialGradient(this.x, this.y, 20, this.x, this.y, this.size * 0.78);
+    aura.addColorStop(0, 'rgba(255,120,60,0.38)');
+    aura.addColorStop(1, 'rgba(255,120,60,0)');
+    g.fillStyle = aura;
+    g.beginPath(); g.arc(this.x, this.y, this.size * 0.78, 0, Math.PI * 2); g.fill();
+
+    drawSprite(g, 'claude', this.x, this.y, this.size);
+
+    if (this.hitFlash > 0) {
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = 0.35 * (this.hitFlash / 6);
+      g.fillStyle = '#fff';
+      g.beginPath(); g.arc(this.x, this.y, this.size * 0.44, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+  }
+
+  collidesWith(x, y, radius) {
+    return Math.hypot(this.x - x, this.y - y) < (this.size * 0.44 + radius);
+  }
+}
+
+class EnemyBullet {
+  constructor(x, y, angle, speed, damage) {
+    this.x = x; this.y = y;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+    this.damage = damage;
+    this.radius = 12;
+    this.life = 480;
+    this.trail = new Trail(x, y, ORANGE, 8, 3);
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.trail.update(this.x, this.y);
+    this.life--;
+  }
+  draw(g) {
+    this.trail.draw(g);
+    const pulse = 0.75 + 0.25 * Math.sin(performance.now() / 90);
+    const gr = g.createRadialGradient(this.x, this.y, 2, this.x, this.y, 16);
+    gr.addColorStop(0, 'rgba(255,180,120,' + (0.85 * pulse).toFixed(3) + ')');
+    gr.addColorStop(1, 'rgba(255,90,40,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(this.x, this.y, 16, 0, Math.PI * 2); g.fill();
+    drawSprite(g, 'claude', this.x, this.y, 20);
+  }
+  isOffScreen() {
+    return this.x < -30 || this.x > WIDTH + 30 || this.y < -30 || this.y > HEIGHT + 30;
+  }
+  isDead() { return this.isOffScreen() || this.life <= 0; }
+}
+
+/* ------------------------------------------------------------------ *
+ * 10. 全局游戏状态
+ * ------------------------------------------------------------------ */
+let state = 'start';
+
+let player = null;
+let bullets = [];
+let enemies = [];
+let particles = [];
+let explosions = [];
+let shockwaves = [];
+let enemyBullets = [];
+let boss = null;
+
+let screenShake = new ScreenShake();
+let shakeOffset = [0, 0];
+let spawnCounter = 0;
+let bossTimer = 0;
+let nextBossAt = 60 * 40;
+let bossWarn = 0;
+let starfield = [];
+
+const skill = { energy: 0, max: 100, overdrive: 0, flash: 0 };
+
+const keys = {};
+const mouse = { x: WIDTH / 2, y: HEIGHT - 80, down: false };
+
+// ---- 操作模式：'pc' 键鼠 / 'touch' 移动端（摇杆 + 多点触控） ----
+// 默认按设备自动识别；玩家在主界面手动切换后会被记住
+let mode = 'pc';
+let hoverStart = null;
+
+// ---- 存档（localStorage） ----
+const SAVE_KEY = 'dsn-comeback-save-v1';
+let save = null;        // { best, stats, preferredMode, run }
+let newRecord = false;
+let runTime = 0;        // 本局存活帧数
+let runKills = 0;
+let runBossKills = 0;
+
+const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0, radius: 78 };
+const firePointers = new Map();     // pointerId -> { x, y, cooldown }，多指独立瞄准
+let touchHint = 0;
+
+const TOUCH = {
+  skill: { x: WIDTH - 78, y: HEIGHT - 80, r: 46 },
+  pause: { x: WIDTH - 62, y: 14, w: 48, h: 42 }
+};
+
+let startParticles = [];
+let blinkTimer = 0;
+
+let overScore = 0;
+let overExplosions = [];
+let overShockwaves = [];
+let overTimer = 0;
+
+/* ------------------------------------------------------------------ *
+ * 10b. 存档系统：最高分 / 累计战绩 / 未完成对局
+ * ------------------------------------------------------------------ */
+function defaultSave() {
+  return {
+    best: { score: 0, time: 0 },
+    stats: { games: 0, kills: 0, bossKills: 0, playtime: 0 },
+    preferredMode: null,
+    run: null
+  };
+}
+
+function storageGet(key) {
+  try { return window.localStorage ? window.localStorage.getItem(key) : null; }
+  catch (e) { return null; }
+}
+
+function storageSet(key, value) {
+  try { if (window.localStorage) window.localStorage.setItem(key, value); }
+  catch (e) { /* 隐私模式等：本局游戏照常，只是不落盘 */ }
+}
+
+function loadSave() {
+  save = defaultSave();
+  const raw = storageGet(SAVE_KEY);
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object') return;
+    save.best = Object.assign({ score: 0, time: 0 }, data.best || {});
+    save.stats = Object.assign({ games: 0, kills: 0, bossKills: 0, playtime: 0 }, data.stats || {});
+    save.preferredMode = (data.preferredMode === 'pc' || data.preferredMode === 'touch') ? data.preferredMode : null;
+    save.run = (data.run && typeof data.run === 'object') ? data.run : null;
+  } catch (e) {
+    save = defaultSave();
+  }
+}
+
+function persist() {
+  storageSet(SAVE_KEY, JSON.stringify(save));
+}
+
+function detectMode() {
+  if (save && save.preferredMode) return save.preferredMode;
+  return coarsePointer() ? 'touch' : 'pc';
+}
+
+function toggleMode() {
+  mode = mode === 'pc' ? 'touch' : 'pc';
+  if (save) {
+    save.preferredMode = mode;
+    persist();
+  }
+}
+
+function fmtTime(frames) {
+  const total = Math.max(0, Math.floor(frames / 60));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function snapshotRun() {
+  if (!player) return null;
+  return {
+    score: player.score,
+    health: Math.max(1, Math.round(player.health)),
+    time: runTime,
+    energy: skill.energy,
+    overdrive: skill.overdrive,
+    bossTimer: bossTimer,
+    nextBossAt: nextBossAt,
+    spawnCounter: spawnCounter,
+    bossHP: boss ? boss.health : null,
+    kills: runKills,
+    bossKills: runBossKills,
+    savedAt: Date.now()
+  };
+}
+
+function saveRunNow() {
+  if (state !== 'play' || !player || player.health <= 0 || !save) return;
+  if (runTime < 240) return;   // 开局 4 秒内不写档，避免生成无意义的“继续”
+  const snap = snapshotRun();
+  if (!snap) return;
+  save.run = snap;
+  persist();
+}
+
+function continueRun() {
+  const r = save && save.run;
+  if (!r) return false;
+  mode = save.preferredMode || detectMode();
+  resetGame();
+  player.score = r.score || 0;
+  player.health = clamp(r.health || 100, 1, 100);
+  player.invulnerable = 60;   // 读档后短暂无敌，避免一进场就被围殴
+  runTime = r.time || 0;
+  runKills = r.kills || 0;
+  runBossKills = r.bossKills || 0;
+  skill.energy = clamp(r.energy || 0, 0, skill.max);
+  skill.overdrive = r.overdrive || 0;
+  bossTimer = r.bossTimer || 0;
+  nextBossAt = r.nextBossAt || 60 * 40;
+  spawnCounter = r.spawnCounter || 0;
+  if (typeof r.bossHP === 'number' && r.bossHP > 0) {
+    boss = new Boss();
+    boss.health = Math.min(r.bossHP, boss.maxHealth);
+    boss.y = 150;
+    boss.entering = false;
+  } else {
+    boss = null;
+  }
+  state = 'play';
+  return true;
+}
+
+/* ------------------------------------------------------------------ *
+ * 11. 场景切换
+ * ------------------------------------------------------------------ */
+function makeBgParticle() {
+  return new Particle(randInt(0, WIDTH), randInt(0, HEIGHT), choice([BLUE, PURPLE, CYAN, PINK, GOLD]), {
+    speed: 0.2,
+    size: rand(1, 4),
+    life: randInt(100, 300),
+    type: choice(['circle', 'star', 'ring']),
+    glow: Math.random() < 0.3
+  });
+}
+
+function enterStart() {
+  state = 'start';
+  startParticles = [];
+  for (let i = 0; i < 200; i++) startParticles.push(makeBgParticle());
+  blinkTimer = 0;
+  hoverStart = null;
+  joy.id = null;
+  joy.dx = 0; joy.dy = 0;
+  firePointers.clear();
+  if (document.body) document.body.style.cursor = 'none';
+}
+
+function resetGame() {
+  player = new Player();
+  bullets = [];
+  enemies = [];
+  particles = [];
+  explosions = [];
+  shockwaves = [];
+  enemyBullets = [];
+  boss = null;
+  screenShake = new ScreenShake();
+  shakeOffset = [0, 0];
+  spawnCounter = 0;
+  bossTimer = 0;
+  nextBossAt = 60 * 40;
+  bossWarn = 0;
+  starfield = [];
+  skill.energy = 0;
+  skill.overdrive = 0;
+  skill.flash = 0;
+  // 本局统计复位
+  runTime = 0;
+  runKills = 0;
+  runBossKills = 0;
+  newRecord = false;
+  // 触摸输入复位
+  joy.id = null;
+  joy.dx = 0; joy.dy = 0;
+  firePointers.clear();
+  touchHint = 420;
+  state = 'play';
+}
+
+// 不传参数 = 按设备自动识别（或使用玩家上次手动选择的模式）
+function startGame(m) {
+  mode = (m === 'touch' || m === 'pc') ? m : detectMode();
+  resetGame();
+}
+
+function enterGameOver() {
+  state = 'over';
+  overScore = player ? player.score : 0;
+  overExplosions = [];
+  overShockwaves = [];
+  for (let i = 0; i < 8; i++) {
+    const x = randInt(100, WIDTH - 100);
+    const y = randInt(100, HEIGHT - 100);
+    overExplosions.push(new Explosion(x, y, randInt(30, 70)));
+    if (Math.random() < 0.5) {
+      overShockwaves.push(new Shockwave(x, y, choice([RED, ORANGE, YELLOW])));
+    }
+  }
+  overTimer = 0;
+
+  // ---- 结算写入存档 ----
+  newRecord = overScore > save.best.score;
+  if (overScore > save.best.score) save.best.score = overScore;
+  if (runTime > save.best.time) save.best.time = runTime;
+  save.stats.games += 1;
+  save.stats.kills += runKills;
+  save.stats.bossKills += runBossKills;
+  save.stats.playtime += runTime;
+  save.run = null;
+  persist();
+}
+
+/* ------------------------------------------------------------------ *
+ * 12. 新增技能：Gemini
+ * ------------------------------------------------------------------ */
+function tryCastSkill() {
+  if (state !== 'play' || !player || skill.energy < skill.max) return;
+
+  skill.energy = 0;
+  skill.overdrive = 360;           // 6 秒强化：三连发
+  skill.flash = 30;
+  player.invulnerable = Math.max(player.invulnerable, 90);
+
+  // 星芒爆发：12 道 Gemini 碎片向四周飞散
+  for (let i = 0; i < 12; i++) {
+    bullets.push(new Bullet(player.x, player.y, (i / 12) * Math.PI * 2, 'shard'));
+  }
+  shockwaves.push(new Shockwave(player.x, player.y, VIOLET, 420, 12));
+  shockwaves.push(new Shockwave(player.x, player.y, CYAN, 300, 8));
+  explosions.push(new Explosion(player.x, player.y, 80, VIOLET, 60));
+  screenShake.start(10, 18);
+
+  // 立即造成一次范围伤害
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    if (Math.hypot(e.x - player.x, e.y - player.y) < 240) {
+      e.health -= 30;
+      if (e.health <= 0) {
+        player.score += e.points;
+        runKills++;
+        skill.energy = Math.min(skill.max, skill.energy + 6);
+        explosions.push(new Explosion(e.x, e.y, 50, e.color));
+        shockwaves.push(new Shockwave(e.x, e.y, e.color, 150, 5));
+        enemies.splice(i, 1);
+      }
+    }
+  }
+  if (boss && Math.hypot(boss.x - player.x, boss.y - player.y) < 320) {
+    boss.health -= 25;
+    boss.hitFlash = 8;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 13. 游戏逻辑更新
+ * ------------------------------------------------------------------ */
+function killPlayer() {
+  player.health = 0;
+  explosions.push(new Explosion(player.x, player.y, 100, BLUE, 100));
+  shockwaves.push(new Shockwave(player.x, player.y, BLUE, 200, 8));
+  screenShake.start(15, 30);
+  enterGameOver();
+}
+
+function updatePlay() {
+  shakeOffset = screenShake.update();
+
+  // ---- 计时 + 自动存档（每 3 秒）----
+  runTime++;
+  if (runTime >= 240 && runTime % 180 === 0) saveRunNow();
+
+  // ---- 输入：移动 + 射击（键鼠 / 摇杆 + 多点触控）----
+  if (mode === 'touch') {
+    const mag = Math.hypot(joy.dx, joy.dy);
+    if (mag > 0.12) player.move(joy.dx, joy.dy);
+    else player.move(0, 0);
+    player.update();
+
+    // 每一根手指独立瞄准、独立冷却 —— 多人同时按下即同时多向开火
+    for (const fp of firePointers.values()) {
+      if (fp.cooldown > 0) { fp.cooldown--; continue; }
+      const ang = Math.atan2(fp.y - player.y, fp.x - player.x);
+      player.shootAt(ang);
+      fp.cooldown = skill.overdrive > 0 ? 6 : 9;
+    }
+    if (touchHint > 0) touchHint--;
+  } else {
+    let dx = 0, dy = 0;
+    if (keys['a'] || keys['arrowleft']) dx = -1;
+    if (keys['d'] || keys['arrowright']) dx = 1;
+    if (keys['w'] || keys['arrowup']) dy = -1;
+    if (keys['s'] || keys['arrowdown']) dy = 1;
+    if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+
+    player.move(dx, dy);
+    player.update();
+    if (mouse.down) player.shoot();
+  }
+
+  // ---- 技能能量 ----
+  skill.energy = Math.min(skill.max, skill.energy + 0.16);
+  if (skill.overdrive > 0) skill.overdrive--;
+  if (skill.flash > 0) skill.flash--;
+
+  // ---- 星空 ----
+  if (Math.random() < 0.1) {
+    starfield.push({
+      x: randInt(0, WIDTH), y: randInt(0, HEIGHT),
+      r: randInt(1, 3), b: randInt(100, 255), life: randInt(40, 120), maxLife: 120
+    });
+  }
+  for (let i = starfield.length - 1; i >= 0; i--) {
+    starfield[i].life--;
+    if (starfield[i].life <= 0) starfield.splice(i, 1);
+  }
+
+  // ---- 生成普通敌人 ----
+  spawnCounter++;
+  if (spawnCounter >= ENEMY_SPAWN_RATE) {
+    const r = Math.random();
+    const type = r < 0.6 ? 1 : (r < 0.9 ? 2 : 3);
+    enemies.push(new Enemy(type));
+    spawnCounter = 0;
+  }
+
+  // ---- Boss 出场 ----
+  bossTimer++;
+  if (!boss && bossTimer >= nextBossAt) {
+    boss = new Boss();
+    bossWarn = 150;
+    screenShake.start(12, 24);
+    for (let i = 0; i < 3; i++) {
+      shockwaves.push(new Shockwave(WIDTH / 2, -40, ORANGE, 420, 9));
+    }
+  }
+  if (bossWarn > 0) bossWarn--;
+
+  // ---- 子弹 ----
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.update();
+    if (b.isOffScreen() || b.life <= 0) bullets.splice(i, 1);
+  }
+
+  // ---- 敌人 ----
+  for (let ei = enemies.length - 1; ei >= 0; ei--) {
+    const e = enemies[ei];
+    e.update(player.x, player.y);
+
+    // 撞击玩家
+    if (e.collidesWith(player.x, player.y, 20) && player.invulnerable <= 0) {
+      player.health -= e.damage;
+      player.invulnerable = 60;
+      for (let i = 0; i < 20; i++) {
+        particles.push(new Particle(player.x, player.y, RED, { speed: 3, size: 4, life: 40, glow: true }));
+      }
+      screenShake.start(5, 10);
+      enemies.splice(ei, 1);
+      if (player.health <= 0) { killPlayer(); return; }
+      continue;
+    }
+
+    // 子弹命中敌人
+    let killed = false;
+    for (let bi = bullets.length - 1; bi >= 0; bi--) {
+      const b = bullets[bi];
+      if (e.collidesWith(b.x, b.y, b.radius)) {
+        e.health -= b.damage;
+        for (let i = 0; i < 15; i++) {
+          particles.push(new Particle(b.x, b.y, ORANGE, { speed: 2, size: 3, life: 30 }));
+        }
+        screenShake.start(2, 5);
+        bullets.splice(bi, 1);
+        if (e.health <= 0) {
+          player.score += e.points;
+          runKills++;
+          skill.energy = Math.min(skill.max, skill.energy + 6);
+          explosions.push(new Explosion(e.x, e.y, 50, e.color));
+          shockwaves.push(new Shockwave(e.x, e.y, e.color, 150, 5));
+          screenShake.start(5, 10);
+          enemies.splice(ei, 1);
+          killed = true;
+        }
+        break;
+      }
+    }
+    if (killed) continue;
+  }
+
+  // ---- Boss 更新与碰撞 ----
+  if (boss) {
+    boss.update();
+
+    if (player.invulnerable <= 0 && boss.collidesWith(player.x, player.y, 20)) {
+      player.health -= boss.damage;
+      player.invulnerable = 60;
+      for (let i = 0; i < 20; i++) {
+        particles.push(new Particle(player.x, player.y, RED, { speed: 3, size: 4, life: 40, glow: true }));
+      }
+      screenShake.start(9, 16);
+      if (player.health <= 0) { killPlayer(); return; }
+    }
+
+    for (let bi = bullets.length - 1; bi >= 0; bi--) {
+      const b = bullets[bi];
+      if (boss.collidesWith(b.x, b.y, b.radius)) {
+        boss.health -= b.damage;
+        boss.hitFlash = 6;
+        bullets.splice(bi, 1);
+        for (let i = 0; i < 10; i++) {
+          particles.push(new Particle(b.x, b.y, ORANGE, { speed: 3, size: 3, life: 26 }));
+        }
+        if (boss.health <= 0) {
+          player.score += boss.points;
+          runBossKills++;
+          skill.energy = Math.min(skill.max, skill.energy + 40);
+          for (let i = 0; i < 6; i++) {
+            explosions.push(new Explosion(boss.x + rand(-40, 40), boss.y + rand(-40, 40), randInt(60, 120), ORANGE, 60));
+          }
+          shockwaves.push(new Shockwave(boss.x, boss.y, ORANGE, 500, 12));
+          screenShake.start(18, 36);
+          boss = null;
+          bossWarn = 0;
+          nextBossAt = bossTimer + 60 * 60;
+          break;
+        }
+      }
+    }
+  }
+
+  // ---- Boss 弹幕 ----
+  for (let i = enemyBullets.length - 1; i >= 0; i--) {
+    const eb = enemyBullets[i];
+    eb.update();
+    if (eb.isDead()) { enemyBullets.splice(i, 1); continue; }
+    if (player.invulnerable <= 0 &&
+        Math.hypot(eb.x - player.x, eb.y - player.y) < eb.radius + 16) {
+      player.health -= eb.damage;
+      player.invulnerable = 60;
+      for (let k = 0; k < 16; k++) {
+        particles.push(new Particle(player.x, player.y, RED, { speed: 3, size: 4, life: 34, glow: true }));
+      }
+      screenShake.start(5, 10);
+      enemyBullets.splice(i, 1);
+      if (player.health <= 0) { killPlayer(); return; }
+    }
+  }
+
+  // ---- 特效 ----
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.update();
+    if (p.isDead()) particles.splice(i, 1);
+  }
+  if (particles.length > 1500) particles.splice(0, particles.length - 1500);
+
+  for (let i = explosions.length - 1; i >= 0; i--) {
+    const ex = explosions[i];
+    ex.update();
+    if (ex.isDead()) explosions.splice(i, 1);
+  }
+
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const sw = shockwaves[i];
+    sw.update();
+    if (sw.isDead()) shockwaves.splice(i, 1);
+  }
+}
+
+function updateStart() {
+  blinkTimer++;
+  for (let i = startParticles.length - 1; i >= 0; i--) {
+    const p = startParticles[i];
+    p.update();
+    if (p.isDead()) {
+      startParticles.splice(i, 1);
+      startParticles.push(makeBgParticle());
+    }
+  }
+}
+
+function updateOver() {
+  overTimer++;
+  for (let i = overExplosions.length - 1; i >= 0; i--) {
+    const e = overExplosions[i];
+    e.update();
+    if (e.isDead()) {
+      overExplosions.splice(i, 1);
+      overExplosions.push(new Explosion(randInt(100, WIDTH - 100), randInt(100, HEIGHT - 100), randInt(30, 70)));
+    }
+  }
+  for (let i = overShockwaves.length - 1; i >= 0; i--) {
+    const s = overShockwaves[i];
+    s.update();
+    if (s.isDead()) {
+      overShockwaves.splice(i, 1);
+      if (Math.random() < 0.3) {
+        overShockwaves.push(new Shockwave(randInt(100, WIDTH - 100), randInt(100, HEIGHT - 100), choice([RED, ORANGE, YELLOW])));
+      }
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 14. 绘制
+ * ------------------------------------------------------------------ */
+function drawCursor() {
+  const x = mouse.x, y = mouse.y;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(0,255,255,0.95)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y - 12); ctx.lineTo(x, y - 8);
+  ctx.moveTo(x, y + 8); ctx.lineTo(x, y + 12);
+  ctx.moveTo(x - 12, y); ctx.lineTo(x - 8, y);
+  ctx.moveTo(x + 8, y); ctx.lineTo(x + 12, y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, 10, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,0,1)';
+  ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawOverdriveAura() {
+  const t = performance.now() / 1000;
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.rotate(t * 2);
+  ctx.strokeStyle = 'rgba(167,139,250,0.6)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([10, 8]);
+  ctx.beginPath();
+  ctx.arc(0, 0, 34 + Math.sin(t * 4) * 3, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function drawHud() {
+  const s = mode === 'touch' ? 1.32 : 1;
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = Math.round(24 * s) + 'px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.fillText('Score: ' + player.score, 12, 10);
+  ctx.fillText('Health: ' + Math.max(0, Math.ceil(player.health)), 12, 10 + Math.round(34 * s));
+  ctx.font = Math.round(17 * s) + 'px Arial, sans-serif';
+  ctx.fillStyle = 'rgba(170,200,235,0.85)';
+  ctx.fillText('Time ' + fmtTime(runTime), 12, 10 + Math.round(66 * s));
+
+  // 敌人图例（触屏模式下让位给按钮，不显示）
+  if (mode === 'pc') {
+    const legend = [
+      ['doubao', 'DOUBAO', RED],
+      ['chatgpt', 'ChatGPT', GREEN],
+      ['wenxin', 'wenxinyiyan', PURPLE],
+      ['claude', 'CLAUDE (BOSS)', ORANGE]
+    ];
+    ctx.font = '16px Arial, "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < legend.length; i++) {
+      const key = legend[i][0], label = legend[i][1], color = legend[i][2];
+      const y = 22 + i * 30;
+      ctx.fillStyle = rgba(color, 1);
+      ctx.fillText(label, WIDTH - 12, y);
+      const w = ctx.measureText(label).width;
+      drawSprite(ctx, key, WIDTH - 12 - w - 16, y, 20);
+    }
+  }
+  ctx.restore();
+}
+
+function drawBossBar() {
+  if (!boss) return;
+  const w = 360;
+  const x = (WIDTH - w) / 2;
+  const barY = 30;
+
+  ctx.save();
+  ctx.globalAlpha = boss.entering ? 0.85 : 1;
+
+  // 标题
+  ctx.font = 'bold 14px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const label = 'CLAUDE — BOSS';
+  const tw = ctx.measureText(label).width;
+  ctx.fillStyle = 'rgba(255,190,150,0.95)';
+  ctx.shadowColor = 'rgba(217,119,87,0.9)';
+  ctx.shadowBlur = 12;
+  ctx.fillText(label, WIDTH / 2, 14);
+  ctx.shadowBlur = 0;
+  drawSprite(ctx, 'claude', WIDTH / 2 - tw / 2 - 14, 14, 20);
+
+  // 血条
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fillRect(x - 4, barY - 4, w + 8, 20);
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  ctx.fillRect(x, barY, w, 12);
+
+  const hp = Math.max(0, boss.health / boss.maxHealth);
+  const grad = ctx.createLinearGradient(x, 0, x + w, 0);
+  grad.addColorStop(0, '#FF8A5B');
+  grad.addColorStop(1, '#D97757');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, barY, w * hp, 12);
+
+  ctx.strokeStyle = 'rgba(255,180,140,0.7)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 0.5, barY + 0.5, w - 1, 11);
+
+  // 半血狂暴标记
+  if (hp < 0.5) {
+    ctx.fillStyle = 'rgba(255,80,80,0.9)';
+    ctx.fillRect(x + w * 0.5 - 1, barY, 2, 12);
+  }
+  ctx.restore();
+}
+
+function drawBossWarning() {
+  if (bossWarn <= 0) return;
+  const t = performance.now();
+  const pulse = 0.7 + 0.3 * Math.sin(t / 90);
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, bossWarn / 30);
+  drawSprite(ctx, 'claude', WIDTH / 2, 190, 80);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 34px Arial, sans-serif';
+  ctx.shadowColor = 'rgba(217,119,87,0.9)';
+  ctx.shadowBlur = 26;
+  ctx.fillStyle = 'rgba(255,120,80,' + pulse.toFixed(2) + ')';
+  ctx.fillText('CLAUDE HAS ARRIVED', WIDTH / 2, 272);
+  ctx.font = 'bold 15px Arial, sans-serif';
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = 'rgba(255,205,180,0.9)';
+  ctx.fillText('B O S S   A P P E A R E D', WIDTH / 2, 306);
+  ctx.restore();
+}
+
+function drawSkillHud() {
+  const size = 60;
+  const x = 18, y = HEIGHT - size - 18;
+  const cx = x + size / 2, cy = y + size / 2;
+  const ready = skill.energy >= skill.max;
+  const t = performance.now() / 1000;
+
+  ctx.save();
+  if (ready) {
+    ctx.shadowColor = '#A78BFA';
+    ctx.shadowBlur = 16 + 8 * Math.sin(t * 6);
+  }
+  ctx.globalAlpha = ready ? 1 : 0.55;
+  drawSprite(ctx, 'gemini', cx, cy, size);
+  ctx.restore();
+
+  // 能量环
+  const r = size / 2 + 6;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (skill.energy / skill.max));
+  ctx.strokeStyle = ready ? '#C4B5FD' : '#8B5CF6';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  ctx.restore();
+
+  // 文字
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 14px Arial, sans-serif';
+  ctx.fillStyle = ready ? '#EDE9FE' : 'rgba(200,200,220,0.7)';
+  ctx.fillText('GEMINI', x + size + 16, cy - 10);
+  ctx.font = '12px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = 'rgba(180,180,210,0.8)';
+  ctx.fillText(ready ? 'SPACE — READY!' : 'SPACE — ' + Math.floor(skill.energy) + '%', x + size + 16, cy + 10);
+  if (skill.overdrive > 0) {
+    ctx.font = 'bold 12px Arial, sans-serif';
+    ctx.fillStyle = 'rgba(167,139,250,0.95)';
+    ctx.fillText('OVERDRIVE ' + Math.ceil(skill.overdrive / 60) + 's', x + size + 16, cy + 30);
+  }
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------ *
+ *  14b. 操作模式选择 / 触屏控件 / 暂停面板
+ * ------------------------------------------------------------------ */
+function coarsePointer() {
+  try {
+    return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  } catch (e) {
+    return false;
+  }
+}
+
+function startButtons() {
+  const list = [];
+  if (save && save.run) {
+    list.push({ id: 'continue', x: (WIDTH - 380) / 2, y: 196, w: 380, h: 58 });
+  }
+  list.push({ id: 'mode', x: 16, y: HEIGHT - 60, w: 232, h: 42 });
+  return list;
+}
+
+function hitStartButton(x, y) {
+  const bs = startButtons();
+  for (let i = 0; i < bs.length; i++) {
+    const b = bs[i];
+    if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b.id;
+  }
+  return null;
+}
+
+function drawMouseIcon(g, cx, cy) {
+  g.save();
+  g.strokeStyle = '#7FD4FF';
+  g.fillStyle = 'rgba(80,180,255,0.16)';
+  g.lineWidth = 2;
+  roundRectPath(g, cx - 13, cy - 21, 26, 42, 13);
+  g.fill();
+  g.stroke();
+  g.beginPath();
+  g.moveTo(cx, cy - 19); g.lineTo(cx, cy - 7);
+  g.stroke();
+  g.strokeStyle = 'rgba(127,212,255,0.35)';
+  g.beginPath();
+  g.moveTo(cx, cy - 4); g.lineTo(cx, cy + 8);
+  g.stroke();
+  g.restore();
+}
+
+function drawPhoneIcon(g, cx, cy) {
+  g.save();
+  g.strokeStyle = '#C9B6FF';
+  g.fillStyle = 'rgba(167,139,250,0.16)';
+  g.lineWidth = 2;
+  roundRectPath(g, cx - 14, cy - 22, 28, 44, 6);
+  g.fill();
+  g.stroke();
+  g.beginPath();
+  g.moveTo(cx - 5, cy + 16); g.lineTo(cx + 5, cy + 16);
+  g.stroke();
+  g.fillStyle = 'rgba(167,139,250,0.95)';
+  g.beginPath(); g.arc(cx + 1, cy - 5, 3, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function drawStartPanel() {
+  const bs = startButtons();
+  const hasRun = bs.length > 1 && bs[0].id === 'continue';
+  const t = performance.now();
+
+  // ---- 最高记录 ----
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (save.best.score > 0) {
+    ctx.font = '16px Arial, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = 'rgba(190,210,240,0.82)';
+    ctx.fillText('最高分 ' + save.best.score + '   ·   最佳存活 ' + fmtTime(save.best.time), WIDTH / 2, 168);
+  } else {
+    ctx.font = '15px Arial, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = 'rgba(170,190,220,0.55)';
+    ctx.fillText('暂无记录 — 开始你的第一次逆袭', WIDTH / 2, 168);
+  }
+
+  // ---- 继续上次对局 ----
+  if (hasRun) {
+    const c = bs[0];
+    const r = save.run;
+    const pulse = 0.5 + 0.5 * Math.sin(t / 420);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,200,255,0.55)';
+    ctx.shadowBlur = 12 + 9 * pulse;
+    roundRectPath(ctx, c.x, c.y, c.w, c.h, 14);
+    ctx.fillStyle = 'rgba(10,40,72,0.88)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(90,210,255,0.85)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#dff3ff';
+    ctx.font = 'bold 20px Arial, "Microsoft YaHei", sans-serif';
+    ctx.fillText('继续上次对局', WIDTH / 2, c.y + 21);
+    ctx.font = '13px Arial, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = 'rgba(175,215,245,0.88)';
+    ctx.fillText('得分 ' + (r.score || 0) + '   ·   存活 ' + fmtTime(r.time || 0), WIDTH / 2, c.y + 41);
+  }
+
+  // ---- 模式切换按钮（左下角，次要入口）----
+  const mb = bs[bs.length - 1];
+  ctx.save();
+  ctx.globalAlpha = 0.9;
+  roundRectPath(ctx, mb.x, mb.y, mb.w, mb.h, 21);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  if (mode === 'pc') drawMouseIcon(ctx, mb.x + 21, mb.y + mb.h / 2);
+  else drawPhoneIcon(ctx, mb.x + 21, mb.y + mb.h / 2);
+  ctx.fillStyle = 'rgba(225,235,255,0.9)';
+  ctx.font = 'bold 14px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillText(mode === 'pc' ? 'PC 键鼠' : '移动端触屏', mb.x + 38, mb.y + mb.h / 2);
+  ctx.fillStyle = 'rgba(160,185,220,0.85)';
+  ctx.font = '12px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillText('⇄ 切换', mb.x + mb.w - 56, mb.y + mb.h / 2);
+
+  // ---- 生涯统计 ----
+  if (save.stats.games > 0) {
+    ctx.textAlign = 'center';
+    ctx.font = '12px Arial, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = 'rgba(150,172,205,0.55)';
+    ctx.fillText('已游玩 ' + save.stats.games + ' 局 · 累计击杀 ' +
+      save.stats.kills + ' · 击败 Claude ' + save.stats.bossKills + ' 次', WIDTH / 2, HEIGHT - 86);
+  }
+  ctx.restore();
+}
+
+function pauseButtons() {
+  const w = 190, h = 64, gap = 26;
+  const x0 = (WIDTH - (w * 2 + gap)) / 2;
+  return [
+    { id: 'resume', label: '继续游戏', x: x0, y: 366, w: w, h: h },
+    { id: 'menu', label: '返回主菜单', x: x0 + w + gap, y: 366, w: w, h: h }
+  ];
+}
+
+function hitPauseButton(x, y) {
+  const bs = pauseButtons();
+  for (let i = 0; i < bs.length; i++) {
+    const b = bs[i];
+    if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b.id;
+  }
+  return null;
+}
+
+function drawTouchControls() {
+  const t = performance.now() / 1000;
+  const active = joy.id !== null;
+  const bx = active ? joy.ox : 112;
+  const by = active ? joy.oy : HEIGHT - 112;
+  const br = joy.radius;
+
+  // ---- 摇杆 ----
+  ctx.save();
+  ctx.globalAlpha = active ? 0.9 : 0.32;
+  const base = ctx.createRadialGradient(bx, by, br * 0.15, bx, by, br);
+  base.addColorStop(0, 'rgba(0,180,255,0.22)');
+  base.addColorStop(1, 'rgba(0,120,255,0.02)');
+  ctx.fillStyle = base;
+  ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,220,255,0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,220,255,0.22)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(bx, by, br * 0.52, 0, Math.PI * 2); ctx.stroke();
+
+  const kx = active ? joy.x : bx;
+  const ky = active ? joy.y : by;
+  const kr = active ? 34 : 28;
+  const knob = ctx.createRadialGradient(kx, ky - 8, 4, kx, ky, kr);
+  knob.addColorStop(0, 'rgba(150,245,255,0.95)');
+  knob.addColorStop(1, 'rgba(0,120,255,0.55)');
+  ctx.fillStyle = knob;
+  ctx.beginPath(); ctx.arc(kx, ky, kr, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,255,255,0.75)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  if (!active) {
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = '#bfefff';
+    ctx.font = 'bold 15px Arial, "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('移动', bx, by + br + 20);
+  }
+  ctx.restore();
+
+  // ---- 新手提示（只在对局中短暂显示）----
+  if (touchHint > 0 && state === 'play') {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, touchHint / 90) * 0.62;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#cfe9ff';
+    ctx.font = 'bold 16px Arial, "Microsoft YaHei", sans-serif';
+    ctx.fillText('按住右侧任意位置射击 · 多指可同时多向开火', WIDTH / 2, 128);
+    ctx.restore();
+  }
+
+  // ---- 技能按钮 ----
+  const sp = TOUCH.skill;
+  const ready = skill.energy >= skill.max;
+  ctx.save();
+  if (ready) {
+    ctx.shadowColor = '#A78BFA';
+    ctx.shadowBlur = 20 + 10 * Math.sin(t * 6);
+  }
+  ctx.globalAlpha = ready ? 1 : 0.6;
+  drawSprite(ctx, 'gemini', sp.x, sp.y, sp.r * 1.5);
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(sp.x, sp.y, sp.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (skill.energy / skill.max));
+  ctx.strokeStyle = ready ? '#C4B5FD' : '#8B5CF6';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  ctx.restore();
+
+  // ---- 暂停按钮 ----
+  const pb = TOUCH.pause;
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  roundRectPath(ctx, pb.x, pb.y, pb.w, pb.h, 10);
+  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(230,240,255,0.92)';
+  ctx.fillRect(pb.x + 15, pb.y + 12, 5, 18);
+  ctx.fillRect(pb.x + 26, pb.y + 12, 5, 18);
+  ctx.restore();
+}
+
+function drawPause() {
+  drawPlay();
+
+  ctx.fillStyle = 'rgba(0,0,0,0.66)';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,200,255,0.75)';
+  ctx.shadowBlur = 24;
+  ctx.fillStyle = '#8FE6FF';
+  ctx.font = 'bold 52px Arial, sans-serif';
+  ctx.fillText('PAUSED', WIDTH / 2, 262);
+  ctx.shadowBlur = 0;
+  ctx.font = '15px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = 'rgba(200,215,240,0.7)';
+  ctx.fillText('暂停中', WIDTH / 2, 306);
+
+  const bs = pauseButtons();
+  for (let i = 0; i < bs.length; i++) {
+    const b = bs[i];
+    const primary = b.id === 'resume';
+    roundRectPath(ctx, b.x, b.y, b.w, b.h, 14);
+    ctx.fillStyle = primary ? 'rgba(0,120,220,0.35)' : 'rgba(255,255,255,0.08)';
+    ctx.fill();
+    ctx.strokeStyle = primary ? 'rgba(80,200,255,0.9)' : 'rgba(255,255,255,0.32)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 22px Arial, "Microsoft YaHei", sans-serif';
+    ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2);
+  }
+  ctx.restore();
+}
+
+function drawPlay() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  ctx.save();
+  ctx.translate(shakeOffset[0], shakeOffset[1]);
+
+  // 星空
+  for (const s of starfield) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, s.life / 60) * (s.b / 255);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  for (const p of particles) p.draw(ctx);
+  for (const e of explosions) e.draw(ctx);
+  for (const s of shockwaves) s.draw(ctx);
+  for (const b of bullets) b.draw(ctx);
+  for (const eb of enemyBullets) eb.draw(ctx);
+  if (boss) boss.draw(ctx);
+  for (const e of enemies) e.draw(ctx);
+
+  if (player) {
+    player.draw(ctx);
+    if (skill.overdrive > 0 || skill.flash > 0) drawOverdriveAura();
+  }
+
+  ctx.restore();
+
+  drawHud();
+  drawBossBar();
+  drawBossWarning();
+  if (mode === 'touch') drawTouchControls();
+  else drawSkillHud();
+  if (mode === 'pc') drawCursor();
+}
+
+function drawStart() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  for (const p of startParticles) p.draw(ctx);
+
+  // 标题
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.shadowColor = 'rgba(0,120,255,0.85)';
+  ctx.shadowBlur = 26;
+  ctx.font = 'bold 48px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = rgba(BLUE, 1);
+  ctx.fillText("Deepseek's Comeback Story", 20, 20);
+  ctx.shadowBlur = 0;
+  ctx.font = '24px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = rgba(WHITE, 1);
+  ctx.fillText('AI Battle Royale', 20, 84);
+  ctx.restore();
+
+  drawStartPanel();
+
+  // 主提示：开始新对局
+  const startY = save.run ? 328 : 300;
+  if (blinkTimer % 60 < 40) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 30px Arial, "Microsoft YaHei", sans-serif';
+    ctx.shadowColor = 'rgba(255,230,90,0.9)';
+    ctx.shadowBlur = 26;
+    ctx.fillStyle = rgba(YELLOW, 1);
+    ctx.fillText(mode === 'touch' ? '点击屏幕开始' : '点击 / 按任意键开始', WIDTH / 2, startY);
+    ctx.restore();
+  }
+
+  // 当前操作模式说明（自动识别）
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '13px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = 'rgba(170,190,220,0.6)';
+  ctx.fillText(mode === 'touch'
+    ? '已识别为触屏设备 · 左侧摇杆移动，右侧多点触控开火'
+    : '已识别为 PC · WASD 移动，鼠标瞄准射击', WIDTH / 2, startY + 34);
+  ctx.font = 'bold 18px Arial, sans-serif';
+  ctx.fillStyle = 'rgba(255,215,0,0.8)';
+  ctx.fillText('V5.0', WIDTH / 2, startY + 70);
+  ctx.restore();
+
+  // 竖屏提示（触屏设备）
+  if (coarsePointer() && window.innerHeight > window.innerWidth) {
+    ctx.save();
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.font = 'bold 14px Arial, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = 'rgba(255,190,120,0.9)';
+    ctx.fillText('↻ 横屏体验更佳', WIDTH - 16, 16);
+    ctx.restore();
+  }
+
+  // 新内容展示（右下角，按文字宽度自动排布）
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 13px Arial, sans-serif';
+  const chipA = 'NEW BOSS: CLAUDE';
+  const chipB = 'NEW SKILL';
+  const wA = ctx.measureText(chipA).width;
+  const wB = ctx.measureText(chipB).width;
+  const chip = 28, chipGap = 26, iconGap = 10;
+  const totalW = chip + iconGap + wA + chipGap + chip + iconGap + wB;
+  let chipX = WIDTH - 22 - totalW;
+  const chipY = HEIGHT - 34;
+  drawSprite(ctx, 'claude', chipX + chip / 2, chipY, chip);
+  ctx.fillStyle = 'rgba(255,180,140,0.95)';
+  ctx.fillText(chipA, chipX + chip + iconGap, chipY);
+  chipX += chip + iconGap + wA + chipGap;
+  drawSprite(ctx, 'gemini', chipX + chip / 2, chipY, chip);
+  ctx.fillStyle = 'rgba(196,181,253,0.95)';
+  ctx.fillText(chipB, chipX + chip + iconGap, chipY);
+  ctx.restore();
+
+  if (!coarsePointer()) drawCursor();
+}
+
+function drawOver() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  for (const e of overExplosions) e.draw(ctx);
+  for (const s of overShockwaves) s.draw(ctx);
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 60px Arial, sans-serif';
+  ctx.shadowColor = 'rgba(255,0,0,0.85)';
+  ctx.shadowBlur = 28;
+  ctx.fillStyle = rgba(RED, 1);
+  ctx.fillText('GAME OVER', WIDTH / 2, HEIGHT / 3);
+
+  ctx.shadowColor = 'rgba(255,255,255,0.45)';
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = rgba(WHITE, 1);
+  ctx.font = 'bold 46px Arial, sans-serif';
+  ctx.fillText('Score: ' + overScore, WIDTH / 2, HEIGHT / 2);
+
+  // 历史最佳 / 本局存活
+  ctx.shadowColor = 'rgba(120,170,230,0.5)';
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = 'rgba(205,220,245,0.9)';
+  ctx.font = 'bold 20px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillText('历史最佳 ' + save.best.score, WIDTH / 2, HEIGHT / 2 + 42);
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(170,192,222,0.8)';
+  ctx.font = '16px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillText('本局存活 ' + fmtTime(runTime) + '   ·   最佳存活 ' + fmtTime(save.best.time),
+    WIDTH / 2, HEIGHT / 2 + 70);
+
+  ctx.shadowColor = 'rgba(255,255,0,0.8)';
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = rgba(YELLOW, 1);
+  ctx.font = '22px Arial, "Microsoft YaHei", sans-serif';
+  ctx.fillText(mode === 'touch'
+    ? '点按屏幕重新开始'
+    : 'Press R to restart or any key to return to menu', WIDTH / 2, HEIGHT / 2 + 118);
+  ctx.restore();
+
+  // 新纪录
+  if (newRecord && overScore > 0) {
+    const a = 0.62 + 0.38 * Math.sin(performance.now() / 220);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 26px Arial, "Microsoft YaHei", sans-serif';
+    ctx.shadowColor = 'rgba(255,215,0,0.95)';
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = 'rgba(255,224,100,' + a.toFixed(2) + ')';
+    ctx.fillText('★ 新 纪 录 ★', WIDTH / 2, HEIGHT / 3 - 68);
+    ctx.restore();
+  }
+
+  if (mode === 'touch') {
+    ctx.save();
+    roundRectPath(ctx, WIDTH - 104, 16, 84, 40, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(230,240,255,0.9)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 16px Arial, "Microsoft YaHei", sans-serif';
+    ctx.fillText('主菜单', WIDTH - 62, 36);
+    ctx.restore();
+  } else {
+    drawCursor();
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 15. 主循环
+ * ------------------------------------------------------------------ */
+function update() {
+  if (state === 'play') updatePlay();
+  else if (state === 'start') updateStart();
+  else if (state === 'over') updateOver();
+  // 'paused'：冻结画面
+}
+
+function render() {
+  if (state === 'play') drawPlay();
+  else if (state === 'start') drawStart();
+  else if (state === 'paused') drawPause();
+  else drawOver();
+}
+
+const STEP = 1000 / FPS;
+let lastTime = 0;
+let accumulator = 0;
+
+function frame(now) {
+  if (!lastTime) lastTime = now;
+  let delta = now - lastTime;
+  lastTime = now;
+  if (delta > 250) delta = 250;
+  accumulator += delta;
+  let guard = 0;
+  while (accumulator >= STEP && guard < 4) {
+    update();
+    accumulator -= STEP;
+    guard++;
+  }
+  if (guard >= 4) accumulator = 0;
+  render();
+  requestAnimationFrame(frame);
+}
+
+/* ------------------------------------------------------------------ *
+ * 16. 输入
+ * ------------------------------------------------------------------ */
+function toCanvasPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return { x: mouse.x, y: mouse.y };
+  return {
+    x: clamp((e.clientX - rect.left) * (WIDTH / rect.width), 0, WIDTH),
+    y: clamp((e.clientY - rect.top) * (HEIGHT / rect.height), 0, HEIGHT)
+  };
+}
+
+function updateMousePos(e) {
+  const p = toCanvasPoint(e);
+  mouse.x = p.x;
+  mouse.y = p.y;
+}
+
+canvas.addEventListener('mousemove', (e) => {
+  updateMousePos(e);
+  if (state === 'start') hoverStart = hitStartButton(mouse.x, mouse.y);
+  canvas.style.cursor = (state === 'start' && hoverStart) ? 'pointer' : 'none';
+});
+
+// PC：鼠标左键射击（主界面的按钮由 pointerdown 统一处理，避免重复触发）
+canvas.addEventListener('mousedown', (e) => {
+  updateMousePos(e);
+  if (mode === 'touch') return;
+  mouse.down = true;
+  if (state === 'play') { player.shoot(); return; }
+});
+
+window.addEventListener('mouseup', () => { mouse.down = false; });
+window.addEventListener('blur', () => {
+  mouse.down = false;
+  for (const k in keys) keys[k] = false;
+  joy.id = null;
+  joy.dx = 0; joy.dy = 0;
+  firePointers.clear();
+});
+
+/* ---------------- 指针事件：鼠标 / 触摸 / 触控笔统一入口 ---------------- */
+canvas.addEventListener('pointerdown', (e) => {
+  const p = toCanvasPoint(e);
+
+  if (state === 'start') {
+    const hit = hitStartButton(p.x, p.y);
+    if (hit === 'continue') continueRun();
+    else if (hit === 'mode') toggleMode();
+    else startGame();
+    if (e.cancelable) e.preventDefault();
+    return;
+  }
+  if (mode !== 'touch') return;
+  if (e.cancelable) e.preventDefault();
+  try { if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+
+  if (state === 'paused') {
+    const b = hitPauseButton(p.x, p.y);
+    if (b === 'resume') state = 'play';
+    else if (b === 'menu') enterStart();
+    return;
+  }
+
+  if (state === 'over') {
+    if (p.x > WIDTH - 110 && p.y < 64) enterStart();
+    else startGame();
+    return;
+  }
+
+  if (state !== 'play') return;
+
+  // 暂停按钮
+  const pb = TOUCH.pause;
+  if (p.x >= pb.x && p.x <= pb.x + pb.w && p.y >= pb.y && p.y <= pb.y + pb.h) {
+    saveRunNow();
+    state = 'paused';
+    mouse.down = false;
+    joy.id = null;
+    joy.dx = 0; joy.dy = 0;
+    firePointers.clear();
+    return;
+  }
+
+  // 技能按钮
+  if (Math.hypot(p.x - TOUCH.skill.x, p.y - TOUCH.skill.y) <= TOUCH.skill.r + 12) {
+    tryCastSkill();
+    return;
+  }
+
+  // 左半屏：虚拟摇杆
+  if (p.x < WIDTH * 0.42 && joy.id === null) {
+    joy.id = e.pointerId;
+    joy.ox = p.x; joy.oy = p.y;
+    joy.x = p.x; joy.y = p.y;
+    joy.dx = 0; joy.dy = 0;
+    return;
+  }
+
+  // 右半屏：多点射击，每根手指一束独立方向的火力
+  if (firePointers.size < 6) {
+    firePointers.set(e.pointerId, { x: p.x, y: p.y, cooldown: 0 });
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (mode !== 'touch') return;
+  const p = toCanvasPoint(e);
+
+  if (joy.id === e.pointerId) {
+    let vx = p.x - joy.ox;
+    let vy = p.y - joy.oy;
+    const len = Math.hypot(vx, vy);
+    if (len > joy.radius) {
+      vx = vx / len * joy.radius;
+      vy = vy / len * joy.radius;
+    }
+    joy.x = joy.ox + vx;
+    joy.y = joy.oy + vy;
+    joy.dx = vx / joy.radius;
+    joy.dy = vy / joy.radius;
+    return;
+  }
+
+  const fp = firePointers.get(e.pointerId);
+  if (fp) { fp.x = p.x; fp.y = p.y; }
+});
+
+function endPointer(e) {
+  if (joy.id === e.pointerId) {
+    joy.id = null;
+    joy.dx = 0; joy.dy = 0;
+  }
+  firePointers.delete(e.pointerId);
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+// 阻止移动端滚动 / 双击缩放等默认手势
+canvas.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
+canvas.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+
+function onKeyDown(e) {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(k) !== -1) {
+    e.preventDefault();
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  if (state === 'start') {
+    if (k === 'f5' || k === 'f11' || k === 'f12') return;
+    startGame();
+    return;
+  }
+
+  if (state === 'paused') {
+    if (k === 'escape' || k === ' ' || k === 'enter') { state = 'play'; return; }
+    return;
+  }
+
+  if (state === 'play') {
+    if (k === ' ' || k === 'spacebar') { tryCastSkill(); return; }
+    if (k === 'escape') { saveRunNow(); enterStart(); return; }
+    return;
+  }
+
+  // 游戏结束页面
+  if (k === 'r') { startGame(); return; }
+  if (k === 'escape') { enterStart(); return; }
+  if (k.length === 1 || k === 'enter') enterStart();
+}
+
+window.addEventListener('keydown', onKeyDown);
+window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// 切后台 / 关页面时兜底存档
+window.addEventListener('pagehide', () => saveRunNow());
+document.addEventListener('visibilitychange', () => {
+  try { if (document.hidden) saveRunNow(); } catch (e) { /* ignore */ }
+});
+
+/* ------------------------------------------------------------------ *
+ * 17. 启动
+ * ------------------------------------------------------------------ */
+const ICON_KEYS = Object.keys(ICONS);
+
+Promise.all(ICON_KEYS.map((k) => loadIcon(k).then((img) => { IMG[k] = img; })))
+  .then(() => {
+    for (const k of ICON_KEYS) {
+      SPR[k] = makeBadgeSprite(IMG[k], RINGS[k].ring, k.charAt(0).toUpperCase());
+    }
+    loadSave();             // 读取存档
+    mode = detectMode();    // 自动识别设备（或沿用上次选择）
+    enterStart();
+    requestAnimationFrame(frame);
+  });
+</script>
+</body>
+</html>
