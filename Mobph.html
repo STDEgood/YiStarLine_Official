@@ -3,441 +3,652 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mobph — 移动端应用极简开发语言</title>
-<meta name="description" content="Mobph 是一门为移动端而生的极简编程语言，从源码直接编译为原生 Android APK。">
+<title>Mobph — 为 Android 而生的声明式编程语言</title>
+<meta name="description" content="Mobph：写 .mob，一条命令编译成可安装的 Android APK。自研编译器、58 个内置函数、零第三方依赖。v1.9.0 新增桌面编辑器、环境自动安装与 Windows 右键集成。">
 <link rel="icon" type="image/png" href="MobIcon.png">
+<link rel="apple-touch-icon" href="MobIcon.png">
+<meta name="theme-color" content="#0b0f1a">
+<link rel="canonical" href="https://yistarline.icu/Mobph">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mobph">
+<meta property="og:title" content="Mobph — 为 Android 而生的声明式编程语言">
+<meta property="og:description" content="写 .mob，一条命令编译成可安装的 APK。v1.9.0：桌面编辑器、环境自动安装、Windows 右键集成。">
+<meta property="og:url" content="https://yistarline.icu/Mobph">
+<meta property="og:image" content="https://yistarline.icu/MobphOG.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mobph 1.9.0 — 为 Android 而生的声明式编程语言">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mobph — 为 Android 而生的声明式编程语言">
+<meta name="twitter:description" content="写 .mob，一条命令编译成可安装的 APK。v1.9.0 新增桌面编辑器与环境自动安装。">
+<meta name="twitter:image" content="https://yistarline.icu/MobphOG.png">
 <style>
-  :root {
-    --red: #E30613;
-    --red-dark: #C00510;
-    --dark: #1C2B3A;
-    --gray: #6B7280;
-    --gray-light: #9CA3AF;
-    --light: #F9FAFB;
-    --border: #E5E7EB;
+  :root{
+    --bg:#ffffff; --bg-soft:#f7f8fc; --bg-card:#ffffff; --fg:#0c1220; --fg-soft:#3c465a; --muted:#6b7484;
+    --line:#e6e8ef; --line-soft:#eef0f6;
+    --brand:#e30613; --brand-ink:#b80510; --brand-soft:#fff0f1; --brand-grad:#ff5a67;
+    --code-bg:#11151f; --code-head:#0b0e15; --code-fg:#dbe2ef;
+    --ok:#0f9d58; --warn:#b45309;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 18px 40px -18px rgba(16,24,40,.2);
+    --radius:16px; --radius-sm:10px; --max:1120px;
+    --mono:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-                 "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
-    color: var(--dark);
-    line-height: 1.7;
-    background: #fff;
-    -webkit-font-smoothing: antialiased;
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#080b10; --bg-soft:#0d1017; --bg-card:#11151e; --fg:#eef1f7; --fg-soft:#c3cad8; --muted:#8b94a7;
+      --line:#20242f; --line-soft:#181c26;
+      --brand:#ff5865; --brand-ink:#ff7a83; --brand-soft:#2a1114; --brand-grad:#ff8a6b;
+      --code-bg:#06080d; --code-head:#04060a;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 18px 40px -18px rgba(0,0,0,.8);
+    }
   }
-  a { color: inherit; text-decoration: none; }
-  a:hover { color: var(--red); }
-  img { display: block; max-width: 100%; }
-  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-  code, pre {
-    font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  html[data-theme="dark"]{
+    --bg:#080b10; --bg-soft:#0d1017; --bg-card:#11151e; --fg:#eef1f7; --fg-soft:#c3cad8; --muted:#8b94a7;
+    --line:#20242f; --line-soft:#181c26;
+    --brand:#ff5865; --brand-ink:#ff7a83; --brand-soft:#2a1114; --brand-grad:#ff8a6b;
+    --code-bg:#06080d; --code-head:#04060a;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 18px 40px -18px rgba(0,0,0,.8);
   }
+  html[data-theme="light"]{
+    --bg:#ffffff; --bg-soft:#f7f8fc; --bg-card:#ffffff; --fg:#0c1220; --fg-soft:#3c465a; --muted:#6b7484;
+    --line:#e6e8ef; --line-soft:#eef0f6;
+    --brand:#e30613; --brand-ink:#b80510; --brand-soft:#fff0f1; --brand-grad:#ff5a67;
+    --code-bg:#11151f; --code-head:#0b0e15;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 18px 40px -18px rgba(16,24,40,.2);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{
+    overflow-x:hidden;
+    background:var(--bg);color:var(--fg);line-height:1.7;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  a{color:var(--brand);text-decoration:none}
+  a:hover{color:var(--brand-ink)}
+  code,pre{font-family:var(--mono)}
+  p code,li code,summary code{font-size:.92em;background:var(--bg-soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--fg-soft);overflow-wrap:anywhere}
+  img{display:block;max-width:100%;min-width:0}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  .eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em}
+  h2{font-size:clamp(25px,3vw,34px);font-weight:800}
+  h3{font-size:18px;font-weight:750}
+  p{color:var(--fg-soft)}
+  .muted{color:var(--muted)}
 
-  /* ---------- NAV ---------- */
-  nav {
-    padding: 20px 0;
-    border-bottom: 1px solid var(--border);
-    background: #fff;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-  nav .container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 19px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  .brand img { width: 30px; height: 30px; flex-shrink: 0; }
-  nav ul {
-    display: flex;
-    gap: 32px;
-    list-style: none;
-    font-size: 14.5px;
-    color: var(--gray);
-  }
-  nav ul a:hover { color: var(--dark); }
+  /* header */
+  header.site{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:18px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--fg);letter-spacing:-.01em;font-size:17px}
+  .brand img{width:29px;height:37px;object-fit:contain;flex-shrink:0}
+  .brand .studio{color:var(--muted);font-weight:500;font-size:12px;letter-spacing:0;margin-left:2px}
+  .nav-links{display:flex;gap:2px;margin-left:auto}
+  .nav-links a{color:var(--fg-soft);font-size:13.5px;padding:7px 10px;border-radius:8px;transition:.15s}
+  .nav-links a:hover{background:var(--bg-soft);color:var(--fg)}
+  .nav-actions{display:flex;align-items:center;gap:8px;margin-left:6px}
+  .icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg-card);color:var(--muted);display:grid;place-items:center;cursor:pointer;font-size:15px;transition:.15s}
+  .icon-btn:hover{color:var(--fg);border-color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:650;border:1px solid transparent;cursor:pointer;transition:.16s;text-decoration:none}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 8px 22px -10px var(--brand)}
+  .btn-primary:hover{background:var(--brand-ink);color:#fff;transform:translateY(-1px)}
+  .btn-ghost{background:var(--bg-card);color:var(--fg);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--muted);color:var(--fg);transform:translateY(-1px)}
+  .btn-sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
 
-  /* ---------- HERO ---------- */
-  .hero {
-    padding: 110px 0 100px;
-    text-align: center;
-  }
-  .hero .logo-big {
-    width: 96px;
-    height: 96px;
-    margin: 0 auto 32px;
-    object-fit: contain;
-  }
-  .hero h1 {
-    font-size: 64px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    margin-bottom: 20px;
-    line-height: 1;
-  }
-  .hero h1 .dot { color: var(--red); }
-  .hero .subtitle {
-    font-size: 22px;
-    color: var(--gray);
-    margin-bottom: 16px;
-    font-weight: 400;
-  }
-  .hero .desc {
-    font-size: 16px;
-    color: var(--gray);
-    max-width: 560px;
-    margin: 0 auto 36px;
-  }
-  .btn-group {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .btn {
-    display: inline-block;
-    padding: 13px 30px;
-    font-size: 15px;
-    font-weight: 500;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    transition: all 0.15s ease;
-    cursor: pointer;
-  }
-  .btn-primary {
-    background: var(--red);
-    color: #fff;
-    border-color: var(--red);
-  }
-  .btn-primary:hover {
-    background: var(--red-dark);
-    border-color: var(--red-dark);
-    color: #fff;
-  }
-  .btn-ghost:hover {
-    border-color: var(--dark);
-    color: var(--dark);
-  }
-  .dl-hint {
-    font-size: 13px;
-    color: var(--gray-light);
-    margin-top: 18px;
-  }
-  .dl-hint code {
-    background: var(--light);
-    border: 1px solid var(--border);
-    padding: 1px 7px;
-    border-radius: 4px;
-    font-size: 12.5px;
-    color: var(--red);
-  }
+  /* hero */
+  .hero{padding:70px 0 48px;position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;inset:-42% 18% auto -12%;height:540px;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand) 16%,transparent),transparent);filter:blur(46px);z-index:-1;pointer-events:none}
+  .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:44px;align-items:center}
+  .hero-grid>*{min-width:0}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--fg-soft);background:var(--bg-soft);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 18%,transparent)}
+  .hero h1{font-size:clamp(38px,5.2vw,58px);font-weight:850;margin:18px 0 16px;letter-spacing:-.035em;line-height:1.12}
+  .hero h1 .grad{background:linear-gradient(100deg,var(--brand),var(--brand-grad));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:16.5px;color:var(--fg-soft);max-width:54ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:22px;font-size:12.5px;color:var(--muted)}
+  .hero-meta span{display:inline-flex;align-items:center;gap:6px}
+  .hero-meta span:before{content:"";width:4px;height:4px;border-radius:50%;background:var(--line);}
+  .hero-note{margin-top:16px;font-size:12.5px;color:var(--muted)}
+  .hero-note code{font-size:11.5px;background:var(--bg-soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--fg-soft)}
+  .shot{position:relative}
+  .shot img{width:100%;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .3s ease}
+  .shot:hover img{transform:translateY(-2px)}
+  .shot-caption{margin-top:10px;text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.01em}
 
-  /* ---------- SECTION ---------- */
-  section { padding: 96px 0; }
-  section.alt { background: var(--light); }
-  .section-title {
-    font-size: 34px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    margin-bottom: 12px;
-    text-align: center;
-  }
-  .section-sub {
-    text-align: center;
-    color: var(--gray);
-    margin-bottom: 64px;
-    font-size: 15.5px;
-  }
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:40px}
+  .stat{background:var(--bg-card);padding:18px 20px}
+  .stat b{display:block;font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+  .stat span{font-size:12px;color:var(--muted)}
 
-  /* ---------- FEATURES ---------- */
-  .features {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  .feature {
-    padding: 36px 28px;
-    background: #fff;
-  }
-  .feature .num {
-    font-size: 12px;
-    color: var(--red);
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    margin-bottom: 16px;
-  }
-  .feature h3 {
-    font-size: 17px;
-    font-weight: 600;
-    margin-bottom: 10px;
-    letter-spacing: -0.005em;
-  }
-  .feature p {
-    font-size: 14px;
-    color: var(--gray);
-    line-height: 1.75;
-  }
+  /* sections */
+  section{padding:66px 0}
+  section.alt{background:var(--bg-soft)}
+  .section-head{max-width:840px;margin-bottom:32px}
+  .section-head h2{margin:8px 0 10px;text-wrap:balance}
+  .section-head p{font-size:14.5px;color:var(--muted)}
 
-  /* ---------- CODE ---------- */
-  .code-wrap {
-    max-width: 720px;
-    margin: 0 auto;
-  }
-  pre {
-    background: var(--dark);
-    color: #E5E7EB;
-    padding: 32px 28px;
-    border-radius: 8px;
-    font-size: 13.5px;
-    line-height: 1.85;
-    overflow-x: auto;
-    tab-size: 2;
-  }
-  pre code { white-space: pre; }
-  .tok-kw  { color: #FF7A85; }
-  .tok-str { color: #A5D6A7; }
-  .tok-num { color: #FFB86C; }
-  .tok-com { color: #7C8799; font-style: italic; }
+  /* grids and cards */
+  .grid{display:grid;gap:14px}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .grid-4{grid-template-columns:repeat(4,1fr)}
+  .grid>*{min-width:0}
+  .card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;transition:.18s;position:relative}
+  .card:hover{border-color:color-mix(in srgb,var(--brand) 38%,var(--line));transform:translateY(-2px);box-shadow:var(--shadow)}
+  .card .ico{width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin-bottom:14px}
+  .card h3{font-size:15.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card p{font-size:13px;line-height:1.72;color:var(--muted)}
+  .card .tag.hot{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 35%,var(--line));background:var(--brand-soft)}
+  .tag{font-size:10.5px;font-weight:650;color:var(--muted);background:var(--bg-soft);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .card-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .card-note{font-size:12px;color:var(--muted);line-height:1.65;margin-top:10px}
 
-  /* ---------- STEPS ---------- */
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 40px;
-    max-width: 860px;
-    margin: 0 auto;
-  }
-  .step .num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    background: var(--red);
-    color: #fff;
-    border-radius: 50%;
-    font-weight: 600;
-    font-size: 13.5px;
-    margin-bottom: 18px;
-  }
-  .step h3 {
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
-  .step p {
-    font-size: 14px;
-    color: var(--gray);
-    line-height: 1.7;
-  }
-  .step code {
-    display: inline-block;
-    background: #fff;
-    border: 1px solid var(--border);
-    padding: 1px 7px;
-    border-radius: 4px;
-    font-size: 12.5px;
-    color: var(--red);
-  }
+  /* commands */
+  .cmd{display:flex;gap:9px;align-items:flex-start;background:var(--code-bg);color:var(--code-fg);border:1px solid color-mix(in srgb,var(--line) 50%,transparent);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:12px;line-height:1.55;margin-top:14px;overflow-x:auto;white-space:nowrap}
+  .cmd .prompt{color:#7dd3a0;user-select:none;flex-shrink:0}
+  .cmd code{background:none;border:none;padding:0;color:inherit;font-size:inherit}
 
-  /* ---------- FOOTER ---------- */
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 56px 0 48px;
-    text-align: center;
-  }
-  footer .brand-mini {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 600;
-    font-size: 15px;
-    margin-bottom: 14px;
-    color: var(--dark);
-  }
-  footer .brand-mini img { width: 22px; height: 22px; }
-  footer p {
-    font-size: 13.5px;
-    color: var(--gray-light);
-    line-height: 1.8;
-  }
-  footer .copy {
-    margin-top: 20px;
-    font-size: 12.5px;
-  }
+  /* release */
+  .release-links{margin-top:20px;font-size:12.5px;color:var(--muted)}
 
-  /* ---------- MOBILE ---------- */
-  @media (max-width: 768px) {
-    nav ul { display: none; }
-    .hero { padding: 64px 0 56px; }
-    .hero h1 { font-size: 44px; }
-    .hero .subtitle { font-size: 17px; }
-    .hero .desc { font-size: 15px; }
-    .hero .logo-big { width: 72px; height: 72px; }
-    section { padding: 64px 0; }
-    .section-title { font-size: 26px; }
-    .section-sub { margin-bottom: 40px; font-size: 14.5px; }
-    .features { grid-template-columns: 1fr; }
-    .steps { grid-template-columns: 1fr; gap: 28px; }
-    pre { padding: 22px 18px; font-size: 12.5px; }
+  /* code sample */
+  .syntax-grid{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(260px,.72fr);gap:28px;align-items:start}
+  .syntax-grid>*{min-width:0}
+  .code-card{background:var(--code-bg);border:1px solid #252b38;border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--code-head);border-bottom:1px solid #252b38;color:#aeb8c9;font-family:var(--mono);font-size:11.5px;padding:10px 14px}
+  .code-head .file{display:flex;align-items:center;gap:8px}
+  .code-head .file:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff5f57;box-shadow:12px 0 0 #febc2e,24px 0 0 #28c840}
+  .code-head .file span{margin-left:24px}
+  .copy-btn{border:1px solid #343c4e;background:#1a202d;color:#c7d0df;border-radius:7px;padding:4px 9px;font-family:inherit;font-size:11px;cursor:pointer;transition:.15s}
+  .copy-btn:hover{border-color:#566178;color:#fff}
+  pre{margin:0;padding:20px 20px 22px;overflow-x:auto;color:var(--code-fg);font-size:12.5px;line-height:1.78;tab-size:2}
+  pre code{white-space:pre}
+  .tok-com{color:#7f8b9d;font-style:italic}
+  .tok-kw{color:#ff8a93}
+  .tok-prop{color:#c3b0ff}
+  .tok-str{color:#9fe3a6}
+  .tok-num{color:#ffc07a}
+  .tok-fn{color:#8ab4ff}
+  .syntax-side{padding-top:6px}
+  .syntax-side h3{font-size:20px;margin:8px 0 10px}
+  .syntax-side p{font-size:13.5px;color:var(--muted)}
+  .checks{list-style:none;margin:18px 0 0;display:grid;gap:10px}
+  .checks li{position:relative;padding-left:24px;font-size:13px;color:var(--fg-soft);line-height:1.6}
+  .checks li:before{content:"✓";position:absolute;left:0;top:-1px;color:var(--brand);font-weight:800}
+  .checks code{font-size:11.5px;background:var(--bg-card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--fg-soft)}
+  .pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+  .pills span{font-size:11.5px;color:var(--muted);background:var(--bg-card);border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-family:var(--mono)}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .steps>*{min-width:0}
+  .step{background:var(--bg-card);border:1px solid var(--line);border-radius:14px;padding:22px 20px;position:relative;overflow:hidden}
+  .step .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:var(--brand);color:#fff;font-size:13px;font-weight:800;margin-bottom:14px}
+  .step h3{font-size:15px;margin-bottom:7px}
+  .step p{font-size:12.5px;color:var(--muted)}
+  .step p code{font-size:11px;background:var(--bg-soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--fg-soft)}
+  .step .cmd{margin-top:14px;font-size:11px;white-space:pre-wrap;word-break:break-word}
+  kbd{font-family:var(--mono);font-size:11px;background:var(--bg-soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--fg-soft)}
+
+  .download-panel{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:18px;background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 22%,var(--line));border-radius:14px;padding:20px 24px}
+  .download-panel h3{font-size:16px;margin-bottom:4px}
+  .download-panel p{font-size:12.5px;color:var(--fg-soft);max-width:62ch}
+  .download-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* docs */
+  .doc-card{display:block;background:var(--bg-card);border:1px solid var(--line);border-radius:14px;padding:18px;transition:.18s;min-width:0}
+  .doc-card:hover{border-color:color-mix(in srgb,var(--brand) 38%,var(--line));transform:translateY(-2px);box-shadow:var(--shadow)}
+  .doc-card .arrow{font-size:16px;color:var(--brand);margin-bottom:14px}
+  .doc-card h3{font-size:14px;margin-bottom:5px;color:var(--fg)}
+  .doc-card p{font-size:12px;color:var(--muted);line-height:1.65}
+  .faq{max-width:860px;margin-top:36px;display:grid;gap:10px}
+  details{border:1px solid var(--line);border-radius:12px;background:var(--bg-card);padding:0 16px}
+  summary{cursor:pointer;list-style:none;font-size:13.5px;font-weight:650;padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"+";color:var(--brand);font-size:18px;line-height:1;font-weight:500}
+  details[open] summary:after{content:"−"}
+  details p{padding:0 0 14px;font-size:12.5px;color:var(--muted)}
+  details p code{font-size:11px;background:var(--bg-soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--fg-soft)}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:36px 0 50px}
+  .foot{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
+  .foot .brand{font-size:15px;margin-bottom:10px}
+  .foot .brand img{width:25px;height:32px}
+  .foot p{font-size:12.5px;color:var(--muted);max-width:46ch}
+  .foot-links{display:flex;flex-wrap:wrap;gap:18px;font-size:12.5px}
+  .foot-links a{color:var(--muted)}
+  .foot-links a:hover{color:var(--fg)}
+  .copy{font-size:11.5px;color:var(--muted);margin-top:26px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  .copy a{color:var(--muted)}
+  .copy a:hover{color:var(--fg)}
+
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:34px}
+    .shot{max-width:760px}
+    .grid-3{grid-template-columns:repeat(2,1fr)}
+    .grid-4{grid-template-columns:repeat(2,1fr)}
+    .syntax-grid{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+    .nav-links{display:none}
+    .nav-actions{margin-left:auto}
+  }
+  @media (max-width:660px){
+    .wrap{padding:0 18px}
+    .hero{padding:44px 0 36px}
+    .hero h1{font-size:40px}
+    .lead{font-size:15px}
+    .stats{grid-template-columns:1fr 1fr}
+    .grid-3,.grid-4{grid-template-columns:1fr}
+    section{padding:46px 0}
+    .card{padding:18px}
+    .nav-actions .btn-ghost{display:none}
+    .brand .studio{display:none}
+    .download-panel{padding:18px}
+    .foot-links{gap:12px}
   }
 </style>
 </head>
 <body>
 
-<!-- ==================== NAV ==================== -->
-<nav>
-  <div class="container">
-    <a href="#" class="brand">
-      <img src="MobIcon.png" alt="Mobph">
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Mobph 首页">
+      <img src="MobIcon.png" alt="">
       <span>Mobph</span>
+      <span class="studio">by YiStarLine</span>
     </a>
-    <ul>
-      <li><a href="#features">特性</a></li>
-      <li><a href="#syntax">语法</a></li>
-      <li><a href="#start">开始</a></li>
-      <li><a href="https://wwaoy.lanzoue.com/b0188olr5g" target="_blank" rel="noopener">下载</a></li>
-    </ul>
-  </div>
-</nav>
-
-<!-- ==================== HERO ==================== -->
-<header class="hero">
-  <div class="container">
-    <img class="logo-big" src="MobIcon.png" alt="Mobph">
-    <h1>Mobph<span class="dot">.</span></h1>
-    <p class="subtitle">移动端应用极简开发语言</p>
-    <p class="desc">从源码到可安装的 APK，只需一条命令。极简语法，原生性能，无需学习 Android 生态。</p>
-    <div class="btn-group">
-      <a href="https://wwaoy.lanzoue.com/b0188olr5g" target="_blank" rel="noopener" class="btn btn-primary">下载 Mobph</a>
-      <a href="#syntax" class="btn btn-ghost">查看语法</a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#release">更新</a>
+      <a href="#features">特性</a>
+      <a href="#syntax">语法</a>
+      <a href="#start">开始</a>
+      <a href="#docs">文档</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme" title="切换主题" aria-label="切换主题">◐</button>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/Mobph" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">下载</a>
     </div>
-    <p class="dl-hint">下载密码：<code>ghrv</code> · 文件大小约 200 KB · Windows / macOS / Linux 通用</p>
   </div>
 </header>
 
-<!-- ==================== FEATURES ==================== -->
-<section id="features">
-  <div class="container">
-    <h2 class="section-title">为什么是 Mobph</h2>
-    <p class="section-sub">自研编译器 · 官方工具链 · 零第三方依赖</p>
-
-    <div class="features">
-      <div class="feature">
-        <div class="num">01</div>
-        <h3>极简语法</h3>
-        <p>缩进即结构，一行一个控件。写界面像写 Markdown，不需要 XML 或样板代码。</p>
+<main id="top">
+  <!-- hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="badge"><span class="dot"></span> v1.9.0 已发布 · 桌面编辑器 · 环境自动安装</span>
+        <h1>写 <span class="grad">.mob</span><br>直接编译成 APK</h1>
+        <p class="lead">Mobph 是一门为 Android 而生的声明式编程语言。没有 Activity、Layout XML、适配器和 gradle 配置——只写页面、组件和状态，一条命令得到可安装的 APK。</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">下载 1.9.0</a>
+          <a class="btn btn-ghost" href="#syntax">查看语法</a>
+          <a class="btn btn-ghost" href="#start">快速开始</a>
+        </div>
+        <div class="hero-meta">
+          <span>Python 3.10+</span>
+          <span>JDK 17+</span>
+          <span>MIT 许可</span>
+          <span>Windows / macOS / Linux</span>
+        </div>
+        <p class="hero-note">源码与演示 APK 在 <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>；国内备用下载：<a href="https://wwaoy.lanzoue.com/b0188olr5g" target="_blank" rel="noopener">蓝奏云</a>（密码 <code>ghrv</code>）。</p>
       </div>
-      <div class="feature">
-        <div class="num">02</div>
-        <h3>原生性能</h3>
-        <p>编译为原生 Android 视图，不是 WebView 套壳。滑动流畅，启动迅速。</p>
+      <div class="shot">
+        <img src="MobphEditor.png" alt="Mobph 桌面编辑器：左侧项目文件树、中间语法高亮代码区与下方问题面板" loading="eager">
+        <p class="shot-caption">Mobph 桌面编辑器 · F5 检查 / F7 构建 / F8 安装</p>
       </div>
-      <div class="feature">
-        <div class="num">03</div>
-        <h3>一条命令</h3>
-        <p><code>mobph build app.mob</code> 从源码到签名 APK，自动完成全流程。</p>
-      </div>
-      <div class="feature">
-        <div class="num">04</div>
-        <h3>自研编译器</h3>
-        <p>词法、语法、语义分析、代码生成全部自研。不依赖任何第三方 DSL 框架。</p>
-      </div>
-      <div class="feature">
-        <div class="num">05</div>
-        <h3>完整工具链</h3>
-        <p>内置图标生成、文件关联、编译诊断。开箱即用的开发体验。</p>
-      </div>
-      <div class="feature">
-        <div class="num">06</div>
-        <h3>Windows 友好</h3>
-        <p>在 Windows 上完成开发和编译。无需 Mac，无需 Linux。</p>
+    </div>
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat"><b>58</b><span>内置函数</span></div>
+        <div class="stat"><b>15</b><span>种组件</span></div>
+        <div class="stat"><b>168</b><span>单元测试</span></div>
+        <div class="stat"><b>0</b><span>第三方依赖</span></div>
       </div>
     </div>
   </div>
-</section>
 
-<!-- ==================== SYNTAX ==================== -->
-<section id="syntax" class="alt">
-  <div class="container">
-    <h2 class="section-title">语法一览</h2>
-    <p class="section-sub">读完这段代码，你就学会了 Mobph</p>
+  <!-- release -->
+  <section id="release">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Release 1.9.0 · 2026-11-22</span>
+        <h2>桌面编辑器，环境自动安装，Windows 右键集成</h2>
+        <p>最新版本把「写代码」也收进同一条工具链：零依赖编辑器、自动装环境、双击 <code>.mob</code> 直接用 Mobph 打开。</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <div class="ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg>
+          </div>
+          <h3>桌面编辑器 <span class="tag hot">NEW</span></h3>
+          <p>零第三方依赖的 Tkinter 编辑器。语法高亮、<kbd>Ctrl</kbd>+<kbd>Space</kbd> 补全、问题面板、F5 检查、F7 构建、F8 安装，支持项目文件树与 Python 插件。</p>
+          <div class="cmd"><span class="prompt">$</span><code>mobph edit</code></div>
+          <p class="card-note">打开方式：<code>mobph edit</code>（空编辑器）或 <code>mobph edit examples/demo.mob</code>。</p>
+          <div class="card-links">
+            <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/Mobph/blob/main/mobph/README.md" target="_blank" rel="noopener">编辑器文档 →</a>
+          </div>
+        </article>
 
-    <div class="code-wrap">
-<pre><code><span class="tok-com">// 一个带状态、可交互的待办应用</span>
-<span class="tok-kw">app</span> <span class="tok-str">"TodoApp"</span>
-  <span class="tok-kw">icon</span>  <span class="tok-str">"assets/icon.png"</span>
+        <article class="card">
+          <div class="ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>
+          </div>
+          <h3>环境自动安装</h3>
+          <p><code>mobph doctor</code> 检查 Python / JDK / Android SDK；<code>--install</code> 自动下载 Temurin JDK 17 与 cmdline-tools 到 <code>~/.mobph</code>，再用 <code>sdkmanager</code> 安装 platform-tools、platform 与 build-tools。</p>
+          <div class="cmd"><span class="prompt">$</span><code>mobph doctor --install</code></div>
+          <p class="card-note">不需要管理员权限，不改系统环境变量；路径写入 <code>~/.mobph/config.json</code>。</p>
+        </article>
+
+        <article class="card">
+          <div class="ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg>
+          </div>
+          <h3>Windows 文件关联</h3>
+          <p><code>mobph setup-assoc</code> 注册打开命令与右键菜单：双击 <code>.mob</code> 用编辑器打开，右键可检查语法或构建 APK；<code>--uninstall</code> 注销。</p>
+          <div class="cmd"><span class="prompt">$</span><code>mobph setup-assoc</code></div>
+          <p class="card-note">之前只注册了图标与类型，1.9.0 补上了真正的打开命令。</p>
+        </article>
+      </div>
+      <p class="release-links">完整更新内容见 <a href="https://github.com/STDEgood/Mobph/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> · <a href="https://github.com/STDEgood/Mobph/releases/tag/v1.9.0" target="_blank" rel="noopener">GitHub Release v1.9.0</a></p>
+    </div>
+  </section>
+
+  <!-- features -->
+  <section id="features" class="alt">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Language & Toolchain</span>
+        <h2>为什么是 Mobph</h2>
+        <p>声明式 UI、自研编译器、原生 Android 视图。全部只依赖 JDK 与 Android SDK 自带工具。</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <div class="ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg>
+          </div>
+          <h3>极简语法</h3>
+          <p>缩进即结构，一行一个控件。写界面像写 Markdown，不需要 XML 或样板代码。</p>
+        </article>
+
+        <article class="card">
+          <div class="ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+          </div>
+          <h3>声明式 UI</h3>
+          <p>15 种组件、30+ 属性、事件、定时器与下拉刷新；变量变化自动增量重渲染，列表相同前缀就地复用。</p>
+        </article>
+
+        <article class="card">
+          <div class="ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg>
+          </div>
+          <h3>原生 Android 视图</h3>
+          <p>编译结果是原生 View 与单个 Activity，不是 WebView 套壳；不用 androidx，也不用 gradle。</p>
+        </article>
+
+        <article class="card">
+          <div class="ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>
+          </div>
+          <h3>一条命令构建</h3>
+          <p><code>mobph build app todo.mob -o todo.apk</code> 自动跑完 javac、d8/R8、aapt2、zipalign 与 apksigner。</p>
+        </article>
+
+        <article class="card">
+          <div class="ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+          </div>
+          <h3>自研编译器</h3>
+          <p>词法、语法、语义分析、IR 与 Java 代码生成全部自研。诊断带文件、行列和源码高亮，模块内联后仍能指回原文件。</p>
+        </article>
+
+        <article class="card">
+          <div class="ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/></svg>
+          </div>
+          <h3>58 个内置函数</h3>
+          <p>列表、字典、字符串、正则、JSON、文件、日期、网络和平台能力开箱即用；还能 import/export 拆分模块。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- syntax -->
+  <section id="syntax">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Syntax</span>
+        <h2>一段 .mob，就是一个应用</h2>
+        <p>状态、列表、持久化和交互，都写在同一份源码里。</p>
+      </div>
+      <div class="syntax-grid">
+        <div class="code-card">
+          <div class="code-head">
+            <span class="file"><span>todo.mob</span></span>
+            <button class="copy-btn" id="copyCode" type="button">复制</button>
+          </div>
+<pre><code id="codeSample"><span class="tok-com">// 状态、列表与持久化，全写在同一份源码里</span>
+<span class="tok-kw">android</span> <span class="tok-kw">app</span> <span class="tok-str">"TodoApp"</span>
   <span class="tok-kw">title</span> <span class="tok-str">"我的待办"</span>
 
 <span class="tok-kw">page</span> Home
-  <span class="tok-kw">column</span> fill <span class="tok-num">#F2F2F7</span> padding <span class="tok-num">16</span>
+  <span class="tok-kw">column</span> <span class="tok-prop">fill</span> <span class="tok-num">#F2F2F7</span> <span class="tok-prop">padding</span> <span class="tok-num">16</span>
+    <span class="tok-kw">set</span> note = <span class="tok-str">""</span>
+    <span class="tok-kw">set</span> todos = <span class="tok-fn">load_list</span>(<span class="tok-str">"todos.json"</span>)
 
-    <span class="tok-kw">text</span> <span class="tok-str">"我的待办"</span> size <span class="tok-num">28</span> bold color <span class="tok-num">#000</span>
+    <span class="tok-kw">text</span> <span class="tok-str">"我的待办"</span> <span class="tok-prop">size</span> <span class="tok-num">28</span> <span class="tok-prop">bold</span> <span class="tok-prop">color</span> <span class="tok-num">#111</span> <span class="tok-prop">margin</span> <span class="tok-num">8</span>
 
-    <span class="tok-kw">card</span> fill <span class="tok-num">#FFFFFF</span> radius <span class="tok-num">12</span> padding <span class="tok-num">16</span> shadow <span class="tok-num">4</span>
-      <span class="tok-kw">input</span> <span class="tok-str">"输入新任务"</span> bind task fill <span class="tok-num">#F5F5F5</span> radius <span class="tok-num">8</span>
-      <span class="tok-kw">button</span> <span class="tok-str">"添加"</span> fill <span class="tok-num">#007AFF</span> textColor <span class="tok-num">#FFF</span> radius <span class="tok-num">8</span>
+    <span class="tok-kw">row</span>
+      <span class="tok-kw">input</span> <span class="tok-str">"写点什么…"</span> <span class="tok-prop">bind</span> note <span class="tok-prop">fill</span> <span class="tok-num">#FFFFFF</span> <span class="tok-prop">radius</span> <span class="tok-num">8</span> <span class="tok-prop">weight</span> <span class="tok-num">1</span>
+      <span class="tok-kw">button</span> <span class="tok-str">"保存"</span> <span class="tok-prop">fill</span> <span class="tok-num">#007AFF</span> <span class="tok-prop">textColor</span> <span class="tok-num">#FFF</span> <span class="tok-prop">radius</span> <span class="tok-num">8</span> <span class="tok-prop">padding</span> <span class="tok-num">10</span>
         <span class="tok-kw">when</span> tapped
-          <span class="tok-kw">toast</span> <span class="tok-str">"已添加：{task}"</span>
-          <span class="tok-kw">set</span> count = count + <span class="tok-num">1</span>
+          <span class="tok-kw">if</span> <span class="tok-fn">trim</span>(note) != <span class="tok-str">""</span>
+            <span class="tok-fn">append</span>(todos, <span class="tok-fn">trim</span>(note))
+            <span class="tok-fn">save_json</span>(<span class="tok-str">"todos.json"</span>, todos)
+            <span class="tok-kw">set</span> note = <span class="tok-str">""</span>
 
-    <span class="tok-kw">switch</span> <span class="tok-str">"接收通知"</span> bind notify
-      <span class="tok-kw">when</span> changed
-        <span class="tok-kw">toast</span> <span class="tok-str">"当前状态：{value}"</span></code></pre>
-    </div>
-  </div>
-</section>
+    <span class="tok-kw">for</span> item <span class="tok-kw">in</span> todos
+      <span class="tok-kw">card</span> <span class="tok-prop">fill</span> <span class="tok-num">#FFFFFF</span> <span class="tok-prop">radius</span> <span class="tok-num">8</span> <span class="tok-prop">padding</span> <span class="tok-num">10</span> <span class="tok-prop">margin</span> <span class="tok-num">4</span>
+        <span class="tok-kw">text</span> <span class="tok-str">"{item}"</span> <span class="tok-prop">size</span> <span class="tok-num">15</span> <span class="tok-prop">color</span> <span class="tok-num">#333</span></code></pre>
+        </div>
 
-<!-- ==================== QUICK START ==================== -->
-<section id="start">
-  <div class="container">
-    <h2 class="section-title">三步开始</h2>
-    <p class="section-sub">Windows · macOS · Linux</p>
-
-    <div class="steps">
-      <div class="step">
-        <div class="num">1</div>
-        <h3>下载并解压</h3>
-        <p>从<a href="https://wwaoy.lanzoue.com/b0188olr5g" target="_blank" rel="noopener" style="color:var(--red);text-decoration:underline;">下载页面</a>获取 <code>Mobph.zip</code>，解压到任意目录。</p>
-      </div>
-      <div class="step">
-        <div class="num">2</div>
-        <h3>安装</h3>
-        <p>需要 Python 3.10+。进入目录执行 <code>pip install -e .</code> 完成安装。</p>
-      </div>
-      <div class="step">
-        <div class="num">3</div>
-        <h3>编译运行</h3>
-        <p>写一个 <code>app.mob</code>，执行 <code>mobph build app.mob</code> 得到 APK。</p>
+        <aside class="syntax-side">
+          <span class="eyebrow">What you get</span>
+          <h3>从界面到持久化，一门语言全包</h3>
+          <p>页面、状态、事件和持久化都在这一个文件里；无需 Activity、Adapter 或 XML 布局。</p>
+          <ul class="checks">
+            <li>变量即状态，<code>set</code> 后界面自动重渲染</li>
+            <li><code>for</code> 渲染列表，<code>when</code> 处理交互</li>
+            <li><code>load_list</code> / <code>save_json</code> 负责数据持久化</li>
+            <li>类型自动推导，不需要写一堆类型标注</li>
+          </ul>
+          <div class="pills" aria-label="语言特性">
+            <span>type</span>
+            <span>import / export</span>
+            <span>try / catch</span>
+            <span>字符串模板</span>
+            <span>函数</span>
+          </div>
+        </aside>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ==================== FOOTER ==================== -->
+  <!-- quick start -->
+  <section id="start" class="alt">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Quick Start</span>
+        <h2>三步做出第一个 APK</h2>
+        <p>只需要 Python 3.10+；JDK 与 Android SDK 可以交给 <code>mobph doctor --install</code>。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>获取代码</h3>
+          <p>从 <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 下载源码，或直接克隆仓库。</p>
+          <div class="cmd"><span class="prompt">$</span><code>git clone https://github.com/STDEgood/Mobph.git</code></div>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>安装并检查环境</h3>
+          <p>进入仓库安装，然后检查或自动安装编译环境。路径写入 <code>~/.mobph/config.json</code>。</p>
+          <div class="cmd"><span class="prompt">$</span><code>pip install -e .</code>
+<span class="prompt">$</span><code>mobph doctor --install</code></div>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>写代码，构建 APK</h3>
+          <p>打开编辑器写 <code>todo.mob</code>，按 <kbd>F7</kbd> 构建；或用命令行构建。</p>
+          <div class="cmd"><span class="prompt">$</span><code>mobph edit</code>
+<span class="prompt">$</span><code>mobph build app todo.mob -o todo.apk</code></div>
+        </div>
+      </div>
+      <div class="download-panel">
+        <div>
+          <h3>也可以先看看演示 App</h3>
+          <p>10 页完整示例，覆盖多语言、列表、网络、相机、文件、定时器、网格与底部导航。</p>
+        </div>
+        <div class="download-actions">
+          <a class="btn btn-primary" href="https://github.com/STDEgood/Mobph/releases/latest/download/mobph-demo.apk" target="_blank" rel="noopener">下载演示 APK</a>
+          <a class="btn btn-ghost" href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">查看 Release</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- docs -->
+  <section id="docs">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Docs & Resources</span>
+        <h2>文档、源码与更新记录</h2>
+        <p>语言规范、用户手册和完整更新日志都在 GitHub 上。</p>
+      </div>
+      <div class="grid grid-4">
+        <a class="doc-card" href="https://github.com/STDEgood/Mobph/blob/main/mobph/README.md" target="_blank" rel="noopener">
+          <div class="arrow">↗</div>
+          <h3>用户手册</h3>
+          <p>语法总览、组件与属性、事件、多语言、发布与编辑器集成。</p>
+        </a>
+        <a class="doc-card" href="https://github.com/STDEgood/Mobph/blob/main/mobph/SPEC.md" target="_blank" rel="noopener">
+          <div class="arrow">↗</div>
+          <h3>语言规范</h3>
+          <p>词法、EBNF、类型规则、内置函数、运行时语义与版本策略。</p>
+        </a>
+        <a class="doc-card" href="https://github.com/STDEgood/Mobph/blob/main/CHANGELOG.md" target="_blank" rel="noopener">
+          <div class="arrow">↗</div>
+          <h3>更新日志</h3>
+          <p>1.8.0 首个公开版本，1.9.0 桌面编辑器、环境自动安装与 Windows 集成。</p>
+        </a>
+        <a class="doc-card" href="https://github.com/STDEgood/Mobph" target="_blank" rel="noopener">
+          <div class="arrow">↗</div>
+          <h3>源码仓库</h3>
+          <p>完整源码、示例、语言一致性用例与 Issue 入口。</p>
+        </a>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>需要安装 Android Studio 吗？</summary>
+          <p>不需要。Mobph 只调用 JDK 与 Android SDK 的命令行工具（javac、d8/R8、aapt2、zipalign、apksigner）。也可以运行 <code>mobph doctor --install</code> 自动下载所需环境。</p>
+        </details>
+        <details>
+          <summary>支持哪些平台？</summary>
+          <p>编译器与桌面编辑器可运行在 Windows、macOS、Linux；当前编译目标只有 Android，其他平台前缀会被语义检查拒绝。</p>
+        </details>
+        <details>
+          <summary>怎么生成正式发布包？</summary>
+          <p>默认使用仓库内的调试证书，仅适合本地试用。正式发布时用 <code>--keystore</code>、<code>--ks-pass</code>、<code>--ks-alias</code>、<code>--key-pass</code> 指定自己的证书，并可加上 <code>--minify</code> 使用 R8 混淆压缩。</p>
+        </details>
+        <details>
+          <summary>运行时行为验证到什么程度？</summary>
+          <p>语言、编译、生成 Java、构建 APK 和签名均有自动化测试；真机上的权限弹窗、相机、通知、下拉刷新和定时器行为仍在持续收集反馈。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
 <footer>
-  <div class="container">
-    <div class="brand-mini">
-      <img src="MobIcon.png" alt="Mobph">
-      <span>Mobph</span>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="brand">
+          <img src="MobIcon.png" alt="">
+          <span>Mobph</span>
+        </div>
+        <p>为 Android 而生的声明式编程语言。写 .mob，直接编译成可安装的 APK。</p>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/STDEgood/Mobph" target="_blank" rel="noopener">源码</a>
+        <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">下载</a>
+        <a href="https://github.com/STDEgood/Mobph/blob/main/mobph/README.md" target="_blank" rel="noopener">文档</a>
+        <a href="index.html">返回 YiStarLine 官网</a>
+      </div>
     </div>
-    <p>移动端应用极简开发语言</p>
-    <p class="copy">© 2026 Mobph. All rights reserved.</p>
+    <div class="copy">
+      <span>© <span id="year">2026</span> Mobph · YiStarLine Studio</span>
+      <a href="https://github.com/STDEgood/Mobph/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      <a href="https://github.com/STDEgood/Mobph" target="_blank" rel="noopener">GitHub</a>
+    </div>
   </div>
 </footer>
 
+<script>
+  // 主题：跟随系统，可手动切换并记忆
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem('mobph-site-theme'); } catch (e) {}
+    if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+    var btn = document.getElementById('theme');
+    if (btn) btn.addEventListener('click', function () {
+      var current = root.getAttribute('data-theme');
+      var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var next = current ? (current === 'dark' ? 'light' : 'dark') : (systemDark ? 'light' : 'dark');
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('mobph-site-theme', next); } catch (e) {}
+    });
+  })();
+
+  // 复制代码
+  (function () {
+    var btn = document.getElementById('copyCode');
+    var code = document.getElementById('codeSample');
+    if (!btn || !code) return;
+    function fallback(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+    btn.addEventListener('click', function () {
+      var text = code.textContent;
+      function done(ok) {
+        btn.textContent = ok ? '已复制' : '复制失败';
+        setTimeout(function () { btn.textContent = '复制'; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback(text)); });
+      } else {
+        done(fallback(text));
+      }
+    });
+  })();
+
+  var year = document.getElementById('year');
+  if (year) year.textContent = new Date().getFullYear();
+</script>
 </body>
 </html>
