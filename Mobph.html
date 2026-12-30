@@ -270,7 +270,7 @@
     <div class="nav-actions">
       <button class="icon-btn" id="theme" title="切换主题" aria-label="切换主题">◐</button>
       <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/Mobph" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn btn-primary btn-sm" href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">下载</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/STDEgood/Mobph/releases/download/v1.9.0/Mobph-Setup-1.9.0.exe" target="_blank" rel="noopener">下载</a>
     </div>
   </div>
 </header>
@@ -280,21 +280,21 @@
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="badge"><span class="dot"></span> v1.9.0 已发布 · 桌面编辑器 · 环境自动安装</span>
+        <span class="badge"><span class="dot"></span> v1.9.0 已发布 · Windows 安装包 · 桌面编辑器</span>
         <h1>写 <span class="grad">.mob</span><br>直接编译成 APK</h1>
         <p class="lead">Mobph 是一门为 Android 而生的声明式编程语言。没有 Activity、Layout XML、适配器和 gradle 配置——只写页面、组件和状态，一条命令得到可安装的 APK。</p>
         <div class="cta">
-          <a class="btn btn-primary" href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">下载 1.9.0</a>
+          <a class="btn btn-primary" href="https://github.com/STDEgood/Mobph/releases/download/v1.9.0/Mobph-Setup-1.9.0.exe" target="_blank" rel="noopener">下载 Windows 安装包</a>
           <a class="btn btn-ghost" href="#syntax">查看语法</a>
           <a class="btn btn-ghost" href="#start">快速开始</a>
         </div>
         <div class="hero-meta">
-          <span>Python 3.10+</span>
-          <span>JDK 17+</span>
+          <span>Windows 10 / 11 x64</span>
+          <span>内置 Python 3.13</span>
+          <span>JDK / SDK 自动下载</span>
           <span>MIT 许可</span>
-          <span>Windows / macOS / Linux</span>
         </div>
-        <p class="hero-note">源码与演示 APK 在 <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>；国内备用下载：<a href="https://wwaoy.lanzoue.com/b0188olr5g" target="_blank" rel="noopener">蓝奏云</a>（密码 <code>ghrv</code>）。</p>
+        <p class="hero-note">Windows 安装包约 13 MB，内置 Python 与桌面编辑器；macOS / Linux 及源码用户请从 <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 获取源码，演示 APK 也在其中。</p>
       </div>
       <div class="shot">
         <img src="MobphEditor.png" alt="Mobph 桌面编辑器：左侧项目文件树、中间语法高亮代码区与下方问题面板" loading="eager">
@@ -353,7 +353,7 @@
           <p class="card-note">之前只注册了图标与类型，1.9.0 补上了真正的打开命令。</p>
         </article>
       </div>
-      <p class="release-links">完整更新内容见 <a href="https://github.com/STDEgood/Mobph/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> · <a href="https://github.com/STDEgood/Mobph/releases/tag/v1.9.0" target="_blank" rel="noopener">GitHub Release v1.9.0</a></p>
+      <p class="release-links">完整更新内容见 <a href="https://github.com/STDEgood/Mobph/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> · <a href="https://github.com/STDEgood/Mobph/releases/tag/v1.9.0" target="_blank" rel="noopener">GitHub Release v1.9.0</a> · <a href="https://github.com/STDEgood/Mobph/releases/download/v1.9.0/Mobph-Setup-1.9.0.exe" target="_blank" rel="noopener">Windows 安装包</a></p>
     </div>
   </section>
 
@@ -484,30 +484,37 @@
       <div class="section-head">
         <span class="eyebrow">Quick Start</span>
         <h2>三步做出第一个 APK</h2>
-        <p>只需要 Python 3.10+；JDK 与 Android SDK 可以交给 <code>mobph doctor --install</code>。</p>
+        <p>Windows 10/11 用户下载安装包即可，Python 与编辑器已内置；JDK 与 Android SDK 交给 <code>mobph doctor --install</code>。</p>
       </div>
       <div class="steps">
         <div class="step">
           <div class="num">1</div>
-          <h3>获取代码</h3>
-          <p>从 <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 下载源码，或直接克隆仓库。</p>
-          <div class="cmd"><span class="prompt">$</span><code>git clone https://github.com/STDEgood/Mobph.git</code></div>
+          <h3>下载并安装</h3>
+          <p>下载 <a href="https://github.com/STDEgood/Mobph/releases/download/v1.9.0/Mobph-Setup-1.9.0.exe" target="_blank" rel="noopener">Mobph-Setup-1.9.0.exe</a>（约 13 MB，Windows 10/11 x64），运行安装程序。Python 与桌面编辑器已内置。</p>
+          <div class="cmd"><span class="prompt">›</span><code>开始菜单 → Mobph 编辑器</code></div>
         </div>
         <div class="step">
           <div class="num">2</div>
-          <h3>安装并检查环境</h3>
-          <p>进入仓库安装，然后检查或自动安装编译环境。路径写入 <code>~/.mobph/config.json</code>。</p>
-          <div class="cmd"><span class="prompt">$</span><code>pip install -e .</code>
-<span class="prompt">$</span><code>mobph doctor --install</code></div>
+          <h3>准备编译环境</h3>
+          <p>从开始菜单打开「Mobph 命令行」，运行：</p>
+          <div class="cmd"><span class="prompt">$</span><code>mobph doctor --install</code></div>
         </div>
         <div class="step">
           <div class="num">3</div>
           <h3>写代码，构建 APK</h3>
-          <p>打开编辑器写 <code>todo.mob</code>，按 <kbd>F7</kbd> 构建；或用命令行构建。</p>
+          <p>在编辑器里写 <code>todo.mob</code>，按 <kbd>F7</kbd> 构建；也可以用命令行构建。</p>
           <div class="cmd"><span class="prompt">$</span><code>mobph edit</code>
 <span class="prompt">$</span><code>mobph build app todo.mob -o todo.apk</code></div>
         </div>
       </div>
+      <details style="margin-top:16px">
+        <summary>macOS / Linux 或想从源码安装？</summary>
+        <p>从 <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 下载 <code>Source code (zip)</code>，或克隆仓库，然后运行：</p>
+        <div class="cmd"><span class="prompt">$</span><code>git clone https://github.com/STDEgood/Mobph.git</code>
+<span class="prompt">$</span><code>cd Mobph</code>
+<span class="prompt">$</span><code>python -m pip install .</code>
+<span class="prompt">$</span><code>mobph doctor --install</code></div>
+      </details>
       <div class="download-panel">
         <div>
           <h3>也可以先看看演示 App</h3>
@@ -585,7 +592,7 @@
       </div>
       <div class="foot-links">
         <a href="https://github.com/STDEgood/Mobph" target="_blank" rel="noopener">源码</a>
-        <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">下载</a>
+        <a href="https://github.com/STDEgood/Mobph/releases/download/v1.9.0/Mobph-Setup-1.9.0.exe" target="_blank" rel="noopener">下载</a>
         <a href="https://github.com/STDEgood/Mobph/blob/main/mobph/README.md" target="_blank" rel="noopener">文档</a>
         <a href="index.html">返回 YiStarLine 官网</a>
       </div>
