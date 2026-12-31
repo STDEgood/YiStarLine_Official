@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 232" role="img" aria-label="卡通孩子在书桌前快乐学习">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#DDF3FF"/>
+      <stop offset="0.55" stop-color="#C6E8FF"/>
+      <stop offset="1" stop-color="#B4DEFF"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF9B7D"/>
+      <stop offset="1" stop-color="#F4775E"/>
+    </linearGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6E8D6"/>
+      <stop offset="1" stop-color="#E8CFB2"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A342E"/>
+      <stop offset="1" stop-color="#2E211E"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2877B8" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="640" height="232" fill="url(#sky)"/>
+  <circle cx="566" cy="20" r="86" fill="#FFFFFF" opacity="0.26"/>
+  <circle cx="70" cy="196" r="90" fill="#FFFFFF" opacity="0.22"/>
+  <circle cx="480" cy="160" r="110" fill="#FFFFFF" opacity="0.12"/>
+  <g fill="#FFFFFF" opacity="0.72">
+    <path d="M34 42c0-9 7-16 16-16 4 0 8 1 11 4 4-7 11-11 19-11 12 0 22 9 23 21 9 0 16 7 16 16H34v-14z"/>
+    <path d="M480 40c0-7 6-13 13-13 3 0 6 1 8 3 3-5 9-9 15-9 9 0 17 7 18 16 7 0 12 6 12 13h-66V40z"/>
+  </g>
+  <g fill="#5B9ED3" opacity="0.35">
+    <circle cx="118" cy="82" r="4"/>
+    <circle cx="132" cy="66" r="2.4"/>
+    <circle cx="508" cy="94" r="3.5"/>
+    <circle cx="521" cy="80" r="2.2"/>
+  </g>
+
+  <!-- 书架与绿植 -->
+  <g opacity="0.95">
+    <rect x="45" y="92" width="94" height="82" rx="9" fill="#F5FCFF" stroke="#A9D6F5" stroke-width="3"/>
+    <rect x="53" y="100" width="78" height="7" rx="3.5" fill="#B9DDF6"/>
+    <rect x="53" y="132" width="78" height="7" rx="3.5" fill="#B9DDF6"/>
+    <rect x="61" y="111" width="9" height="21" rx="2" fill="#FF8D73"/>
+    <rect x="72" y="114" width="8" height="18" rx="2" fill="#F7C65B"/>
+    <rect x="82" y="108" width="10" height="24" rx="2" fill="#7FC7FF"/>
+    <rect x="94" y="113" width="8" height="19" rx="2" fill="#A8DEAF"/>
+    <rect x="105" y="110" width="9" height="22" rx="2" fill="#C4B2FF"/>
+    <rect x="61" y="143" width="11" height="23" rx="2" fill="#7FC7FF"/>
+    <rect x="74" y="147" width="8" height="19" rx="2" fill="#FFB38A"/>
+    <rect x="84" y="141" width="9" height="25" rx="2" fill="#9FE0B1"/>
+    <rect x="95" y="145" width="10" height="21" rx="2" fill="#F7C65B"/>
+  </g>
+  <g>
+    <rect x="535" y="154" width="54" height="36" rx="11" fill="#F7FAFF" stroke="#A8D7F1" stroke-width="3"/>
+    <rect x="542" y="160" width="40" height="7" rx="3.5" fill="#B7DEF5"/>
+    <path d="M562 122c-7-14-5-28 0-36 7 10 8 24 0 36z" fill="#4CB985"/>
+    <path d="M560 126c-11-5-22-4-28 1 9 7 20 7 28-1z" fill="#72CFA2"/>
+    <path d="M564 126c11-7 23-7 30-2-8 8-21 9-30 2z" fill="#3FAF7C"/>
+    <path d="M559 158c0-16 2-25 4-30 3 7 4 16 4 30h-8z" fill="#3C9F71"/>
+    <rect x="547" y="154" width="28" height="8" rx="4" fill="#FFD282"/>
+  </g>
+
+  <!-- 书桌 -->
+  <rect x="0" y="192" width="640" height="40" fill="url(#desk)"/>
+  <rect x="0" y="189" width="640" height="9" fill="#F8EFDF"/>
+  <rect x="0" y="198" width="640" height="3" fill="#E7D0B3" opacity="0.75"/>
+  <rect x="70" y="220" width="28" height="12" fill="#D9BC9A"/>
+  <rect x="536" y="220" width="28" height="12" fill="#D9BC9A"/>
+
+  <!-- 台灯 -->
+  <g filter="url(#soft)">
+    <ellipse cx="218" cy="188" rx="34" ry="6" fill="#4B88BC" opacity="0.18"/>
+    <rect x="214" y="112" width="8" height="76" rx="4" fill="#6C8FAD"/>
+    <path d="M218 118c0-29 26-43 54-43" fill="none" stroke="#6C8FAD" stroke-width="8" stroke-linecap="round"/>
+    <path d="M248 62l46 20-17 37-46-18z" fill="#FFD05C"/>
+    <path d="M276 84l29-55 20 10-28 56z" fill="#FFD05C"/>
+    <ellipse cx="237" cy="192" rx="26" ry="7" fill="#7FA2C1"/>
+    <path d="M229 136c3 22 6 36 6 49h-16c0-14 4-29 10-49z" fill="#FFE49A" opacity="0.5"/>
+  </g>
+
+  <!-- 椅子 -->
+  <rect x="274" y="138" width="95" height="70" rx="18" fill="#8CBDE2"/>
+  <rect x="268" y="199" width="20" height="20" rx="6" fill="#6FA2CA"/>
+  <rect x="357" y="199" width="20" height="20" rx="6" fill="#6FA2CA"/>
+
+  <!-- 孩子 -->
+  <g filter="url(#soft)">
+    <path d="M273 136c10-10 88-10 100 2 10 12 13 40 9 62H263c-4-25 0-53 10-64z" fill="url(#shirt)"/>
+    <path d="M283 145c7 8 21 12 37 12 17 0 31-4 39-13" fill="none" stroke="#F06A51" stroke-width="4" stroke-linecap="round"/>
+    <rect x="298" y="119" width="25" height="27" rx="12" fill="#F4C39F"/>
+    <!-- 左臂与手 -->
+    <path d="M273 150c-16 4-29 18-37 34-3 6 0 12 6 14 7 2 13-2 17-9 6-11 14-18 24-21z" fill="url(#shirt)"/>
+    <circle cx="245" cy="184" r="12" fill="#FFD3B0"/>
+    <!-- 右臂与手 -->
+    <path d="M373 150c16 4 30 18 39 34 3 6 0 12-6 14-7 2-13-2-17-9-6-11-15-18-25-21z" fill="url(#shirt)"/>
+    <circle cx="404" cy="184" r="12" fill="#FFD3B0"/>
+    <!-- 头 -->
+    <circle cx="311" cy="81" r="41" fill="#3A2925"/>
+    <circle cx="271" cy="88" r="8" fill="#F1BE98"/>
+    <circle cx="351" cy="88" r="8" fill="#F1BE98"/>
+    <ellipse cx="311" cy="88" rx="35" ry="37" fill="#FFD6B5"/>
+    <path d="M273 82c2-32 22-49 45-47 25 2 40 22 38 47-11-10-19-10-28-28-13 15-32 22-55 28z" fill="url(#hair)"/>
+    <path d="M277 79c-3 10-2 18 2 26-9-5-12-17-2-26z" fill="#3A2925"/>
+    <path d="M342 74c7 3 12 6 17 11-1-12-5-20-11-25z" fill="#3A2925"/>
+    <ellipse cx="296" cy="91" rx="4.3" ry="5.4" fill="#2D2020"/>
+    <ellipse cx="327" cy="91" rx="4.3" ry="5.4" fill="#2D2020"/>
+    <circle cx="297.6" cy="89.2" r="1.4" fill="#FFFFFF"/>
+    <circle cx="328.6" cy="89.2" r="1.4" fill="#FFFFFF"/>
+    <path d="M287 81c5-3 11-3 16 0M320 81c5-3 11-3 16 0" fill="none" stroke="#5B4037" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="288" cy="105" rx="8" ry="4.5" fill="#FFA9A0" opacity="0.55"/>
+    <ellipse cx="335" cy="105" rx="8" ry="4.5" fill="#FFA9A0" opacity="0.55"/>
+    <path d="M302 106c4 5 14 5 18 0" fill="none" stroke="#B85F52" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- 书与文具 -->
+  <g filter="url(#soft)">
+    <path d="M278 172c20-8 37-7 48 0v24c-12-6-28-6-48 0z" fill="#FFFFFF"/>
+    <path d="M374 172c-20-8-37-7-48 0v24c12-6 28-6 48 0z" fill="#F8FBFF"/>
+    <path d="M326 172v24" stroke="#D7E8F7" stroke-width="3"/>
+    <path d="M290 178c10-2 18-1 25 2M290 184c10-2 18-1 25 2M337 180c8-3 17-4 25-2M337 186c8-3 17-4 25-2" fill="none" stroke="#C8DFF2" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="113" y="165" width="74" height="13" rx="4" fill="#6BB5EC"/>
+    <rect x="120" y="153" width="73" height="13" rx="4" fill="#FFB36A"/>
+    <rect x="110" y="177" width="80" height="14" rx="4" fill="#A9D7AD"/>
+    <rect x="122" y="154" width="18" height="12" rx="2" fill="#F58B4B"/>
+    <rect x="133" y="166" width="17" height="11" rx="2" fill="#4C97D3"/>
+    <rect x="118" y="178" width="20" height="12" rx="2" fill="#7EBD82"/>
+    <!-- 笔筒与笔 -->
+    <rect x="487" y="154" width="31" height="38" rx="8" fill="#FFFFFF" stroke="#A7D5F0" stroke-width="3"/>
+    <rect x="494" y="129" width="5" height="31" rx="2.5" fill="#FF8C70"/>
+    <rect x="501" y="122" width="5" height="38" rx="2.5" fill="#FFC857"/>
+    <rect x="508" y="133" width="5" height="28" rx="2.5" fill="#6CB9F0"/>
+  </g>
+
+  <!-- 学习小元素 -->
+  <g font-family="'Trebuchet MS', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="700" text-anchor="middle">
+    <circle cx="419" cy="53" r="22" fill="#FFFFFF" opacity="0.9"/>
+    <text x="419" y="60" font-size="22" fill="#4A90D9">A</text>
+    <circle cx="176" cy="56" r="20" fill="#FFFFFF" opacity="0.9"/>
+    <text x="176" y="63" font-size="19" fill="#F0A13C">1+2</text>
+    <circle cx="466" cy="91" r="18" fill="#FFFFFF" opacity="0.9"/>
+    <text x="466" y="97" font-size="17" fill="#55B682">abc</text>
+  </g>
+  <g fill="#FFD15C">
+    <path d="M100 54l3.8 8.7 9.2.9-7 6.2 2 9-8-4.6-8 4.6 2-9-7-6.2 9.2-.9z"/>
+    <path d="M589 124l2.8 6.4 6.8.7-5.2 4.6 1.5 6.7-5.9-3.4-5.9 3.4 1.5-6.7-5.2-4.6 6.8-.7z" opacity="0.9"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.9">
+    <circle cx="386" cy="31" r="3"/>
+    <circle cx="239" cy="42" r="2"/>
+    <circle cx="590" cy="69" r="2.4"/>
+    <circle cx="27" cy="153" r="2.4"/>
+  </g>
+</svg>
