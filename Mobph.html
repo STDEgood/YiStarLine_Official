@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mobph — 为 Android 而生的声明式编程语言</title>
-<meta name="description" content="Mobph：写 .mob，一条命令编译成可安装的 Android APK。自研编译器、58 个内置函数、零第三方依赖。v1.9.0 新增桌面编辑器、环境自动安装与 Windows 右键集成。">
+<meta name="description" content="Mobph：写 .mob，一条命令编译成可安装的 Android APK。自研编译器、58 个内置函数、编译器零第三方依赖。v1.10.0 重做 HTML/WebView2 桌面编辑器、首次欢迎页与环境一键补全。">
 <link rel="icon" type="image/png" href="MobIcon.png">
 <link rel="apple-touch-icon" href="MobIcon.png">
 <meta name="theme-color" content="#0b0f1a">
@@ -12,15 +12,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mobph">
 <meta property="og:title" content="Mobph — 为 Android 而生的声明式编程语言">
-<meta property="og:description" content="写 .mob，一条命令编译成可安装的 APK。v1.9.0：桌面编辑器、环境自动安装、Windows 右键集成。">
+<meta property="og:description" content="写 .mob，一条命令编译成可安装的 APK。v1.10.0：HTML/WebView2 桌面编辑器、首次欢迎与环境一键补全。">
 <meta property="og:url" content="https://yistarline.icu/Mobph">
 <meta property="og:image" content="https://yistarline.icu/MobphOG.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mobph 1.9.0 — 为 Android 而生的声明式编程语言">
+<meta property="og:image:alt" content="Mobph 1.10.0 — 为 Android 而生的声明式编程语言">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mobph — 为 Android 而生的声明式编程语言">
-<meta name="twitter:description" content="写 .mob，一条命令编译成可安装的 APK。v1.9.0 新增桌面编辑器与环境自动安装。">
+<meta name="twitter:description" content="写 .mob，一条命令编译成可安装的 APK。v1.10.0 重做 HTML/WebView2 编辑器、首次欢迎与环境一键补全。">
 <meta name="twitter:image" content="https://yistarline.icu/MobphOG.png">
 <style>
   :root{
@@ -270,7 +270,7 @@
     <div class="nav-actions">
       <button class="icon-btn" id="theme" title="切换主题" aria-label="切换主题">◐</button>
       <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/Mobph" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn btn-primary btn-sm" href="https://github.com/STDEgood/Mobph/releases/download/v1.9.0/Mobph-Setup-1.9.0.exe" target="_blank" rel="noopener">下载</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/STDEgood/Mobph/releases/download/v1.10.0/Mobph-Setup-1.10.0.exe" target="_blank" rel="noopener">下载</a>
     </div>
   </div>
 </header>
@@ -280,33 +280,34 @@
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="badge"><span class="dot"></span> v1.9.0 已发布 · Windows 安装包 · 桌面编辑器</span>
+        <span class="badge"><span class="dot"></span> v1.10.0 已发布 · Windows 安装包 · HTML/WebView2 编辑器</span>
         <h1>写 <span class="grad">.mob</span><br>直接编译成 APK</h1>
         <p class="lead">Mobph 是一门为 Android 而生的声明式编程语言。没有 Activity、Layout XML、适配器和 gradle 配置——只写页面、组件和状态，一条命令得到可安装的 APK。</p>
         <div class="cta">
-          <a class="btn btn-primary" href="https://github.com/STDEgood/Mobph/releases/download/v1.9.0/Mobph-Setup-1.9.0.exe" target="_blank" rel="noopener">下载 Windows 安装包</a>
+          <a class="btn btn-primary" href="https://github.com/STDEgood/Mobph/releases/download/v1.10.0/Mobph-Setup-1.10.0.exe" target="_blank" rel="noopener">下载 Windows 安装包</a>
           <a class="btn btn-ghost" href="#syntax">查看语法</a>
           <a class="btn btn-ghost" href="#start">快速开始</a>
         </div>
         <div class="hero-meta">
           <span>Windows 10 / 11 x64</span>
           <span>内置 Python 3.13</span>
+          <span>HTML/WebView2 编辑器</span>
           <span>JDK / SDK 自动下载</span>
           <span>MIT 许可</span>
         </div>
-        <p class="hero-note">Windows 安装包约 13 MB，内置 Python 与桌面编辑器；macOS / Linux 及源码用户请从 <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 获取源码，演示 APK 也在其中。</p>
+        <p class="hero-note">Windows 安装包约 15 MB，内置 Python 与 HTML/WebView2 编辑器；macOS / Linux 及源码用户请从 <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 获取源码，演示 APK 也在其中。</p>
       </div>
       <div class="shot">
-        <img src="MobphEditor.png" alt="Mobph 桌面编辑器：左侧项目文件树、中间语法高亮代码区与下方问题面板" loading="eager">
-        <p class="shot-caption">Mobph 桌面编辑器 · F5 检查 / F7 构建 / F8 安装</p>
+        <img src="MobphEditor.png" alt="Mobph 编辑器：HTML/WebView2 界面，左侧文件树、中间语法高亮代码区、顶部菜单与构建按钮" loading="eager">
+        <p class="shot-caption">Mobph 编辑器 1.10.0 · HTML/WebView2 · F5 检查 / F7 构建 / F8 安装</p>
       </div>
     </div>
     <div class="wrap">
       <div class="stats">
         <div class="stat"><b>58</b><span>内置函数</span></div>
         <div class="stat"><b>15</b><span>种组件</span></div>
-        <div class="stat"><b>168</b><span>单元测试</span></div>
-        <div class="stat"><b>0</b><span>第三方依赖</span></div>
+        <div class="stat"><b>173</b><span>单元测试</span></div>
+        <div class="stat"><b>0</b><span>编译器第三方依赖</span></div>
       </div>
     </div>
   </div>
@@ -315,19 +316,19 @@
   <section id="release">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow">Release 1.9.0 · 2026-11-22</span>
-        <h2>桌面编辑器，环境自动安装，Windows 右键集成</h2>
-        <p>最新版本把「写代码」也收进同一条工具链：零依赖编辑器、自动装环境、双击 <code>.mob</code> 直接用 Mobph 打开。</p>
+        <span class="eyebrow">Release 1.10.0 · 2027-01-01</span>
+        <h2>HTML/WebView2 编辑器，首次欢迎与环境一键补全</h2>
+        <p>编辑器界面、构建反馈和第一次启动体验一起重做；Windows 文件关联与右键菜单继续保留，插件也兼容已有写法。</p>
       </div>
       <div class="grid grid-3">
         <article class="card">
           <div class="ico" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg>
           </div>
-          <h3>桌面编辑器 <span class="tag hot">NEW</span></h3>
-          <p>零第三方依赖的 Tkinter 编辑器。语法高亮、<kbd>Ctrl</kbd>+<kbd>Space</kbd> 补全、问题面板、F5 检查、F7 构建、F8 安装，支持项目文件树与 Python 插件。</p>
+          <h3>HTML/WebView2 编辑器 <span class="tag hot">NEW</span></h3>
+          <p>界面完全重做：多标签、文件树、菜单栏、右键菜单、命令面板、查找替换、深/浅色主题与中英双语；语法高亮和补全仍来自编译器。缺少 WebView2 时自动回退到 Tkinter 编辑器。</p>
           <div class="cmd"><span class="prompt">$</span><code>mobph edit</code></div>
-          <p class="card-note">打开方式：<code>mobph edit</code>（空编辑器）或 <code>mobph edit examples/demo.mob</code>。</p>
+          <p class="card-note">源码安装可加可选依赖：<code>pip install -e ".[editor]"</code>；Windows 安装包已内置 pywebview。</p>
           <div class="card-links">
             <a class="btn btn-ghost btn-sm" href="https://github.com/STDEgood/Mobph/blob/main/mobph/README.md" target="_blank" rel="noopener">编辑器文档 →</a>
           </div>
@@ -337,23 +338,23 @@
           <div class="ico" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>
           </div>
-          <h3>环境自动安装</h3>
-          <p><code>mobph doctor</code> 检查 Python / JDK / Android SDK；<code>--install</code> 自动下载 Temurin JDK 17 与 cmdline-tools 到 <code>~/.mobph</code>，再用 <code>sdkmanager</code> 安装 platform-tools、platform 与 build-tools。</p>
+          <h3>首次欢迎与环境一键补全</h3>
+          <p>第一次打开显示欢迎页：最近文件/项目、示例与环境状态。缺少 JDK 17+ 或 Android SDK 时点击一键补全；构建前也会先检查环境。</p>
           <div class="cmd"><span class="prompt">$</span><code>mobph doctor --install</code></div>
-          <p class="card-note">不需要管理员权限，不改系统环境变量；路径写入 <code>~/.mobph/config.json</code>。</p>
+          <p class="card-note">下载到 <code>~/.mobph</code>，不需要管理员权限，不改系统环境变量。</p>
         </article>
 
         <article class="card">
           <div class="ico" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2z"/><path d="m8 11 2.5 2.5L15 8"/></svg>
           </div>
-          <h3>Windows 文件关联</h3>
-          <p><code>mobph setup-assoc</code> 注册打开命令与右键菜单：双击 <code>.mob</code> 用编辑器打开，右键可检查语法或构建 APK；<code>--uninstall</code> 注销。</p>
-          <div class="cmd"><span class="prompt">$</span><code>mobph setup-assoc</code></div>
-          <p class="card-note">之前只注册了图标与类型，1.9.0 补上了真正的打开命令。</p>
+          <h3>构建反馈重做</h3>
+          <p>F5 检查、F7 构建、F8 安装的日志实时显示；问题面板与编辑器行标记联动，点击跳到出错行列。成功/失败有明确通知，APK 成功后可直接打开目录或安装到手机。</p>
+          <div class="cmd"><span class="prompt">$</span><code>mobph build app todo.mob -o todo.apk</code></div>
+          <p class="card-note">1.9.0 的 Windows 文件关联与右键菜单继续保留。</p>
         </article>
       </div>
-      <p class="release-links">完整更新内容见 <a href="https://github.com/STDEgood/Mobph/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> · <a href="https://github.com/STDEgood/Mobph/releases/tag/v1.9.0" target="_blank" rel="noopener">GitHub Release v1.9.0</a> · <a href="https://github.com/STDEgood/Mobph/releases/download/v1.9.0/Mobph-Setup-1.9.0.exe" target="_blank" rel="noopener">Windows 安装包</a></p>
+      <p class="release-links">完整更新内容见 <a href="https://github.com/STDEgood/Mobph/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> · <a href="https://github.com/STDEgood/Mobph/releases/tag/v1.10.0" target="_blank" rel="noopener">GitHub Release v1.10.0</a> · <a href="https://github.com/STDEgood/Mobph/releases/download/v1.10.0/Mobph-Setup-1.10.0.exe" target="_blank" rel="noopener">Windows 安装包</a></p>
     </div>
   </section>
 
@@ -484,19 +485,19 @@
       <div class="section-head">
         <span class="eyebrow">Quick Start</span>
         <h2>三步做出第一个 APK</h2>
-        <p>Windows 10/11 用户下载安装包即可，Python 与编辑器已内置；JDK 与 Android SDK 交给 <code>mobph doctor --install</code>。</p>
+        <p>Windows 10/11 用户下载安装包即可，Python、Tk 与 HTML/WebView2 编辑器已内置；JDK 与 Android SDK 交给欢迎页的一键补全或 <code>mobph doctor --install</code>。</p>
       </div>
       <div class="steps">
         <div class="step">
           <div class="num">1</div>
           <h3>下载并安装</h3>
-          <p>下载 <a href="https://github.com/STDEgood/Mobph/releases/download/v1.9.0/Mobph-Setup-1.9.0.exe" target="_blank" rel="noopener">Mobph-Setup-1.9.0.exe</a>（约 13 MB，Windows 10/11 x64），运行安装程序。Python 与桌面编辑器已内置。</p>
+          <p>下载 <a href="https://github.com/STDEgood/Mobph/releases/download/v1.10.0/Mobph-Setup-1.10.0.exe" target="_blank" rel="noopener">Mobph-Setup-1.10.0.exe</a>（约 15 MB，Windows 10/11 x64），运行安装程序。Python、Tk 与 HTML/WebView2 编辑器已内置。</p>
           <div class="cmd"><span class="prompt">›</span><code>开始菜单 → Mobph 编辑器</code></div>
         </div>
         <div class="step">
           <div class="num">2</div>
           <h3>准备编译环境</h3>
-          <p>从开始菜单打开「Mobph 命令行」，运行：</p>
+          <p>打开编辑器时，欢迎页会检查环境；缺少时点击「一键补全环境」。也可以从「Mobph 命令行」运行：</p>
           <div class="cmd"><span class="prompt">$</span><code>mobph doctor --install</code></div>
         </div>
         <div class="step">
@@ -512,8 +513,9 @@
         <p>从 <a href="https://github.com/STDEgood/Mobph/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 下载 <code>Source code (zip)</code>，或克隆仓库，然后运行：</p>
         <div class="cmd"><span class="prompt">$</span><code>git clone https://github.com/STDEgood/Mobph.git</code>
 <span class="prompt">$</span><code>cd Mobph</code>
-<span class="prompt">$</span><code>python -m pip install .</code>
+<span class="prompt">$</span><code>python -m pip install ".[editor]"</code>
 <span class="prompt">$</span><code>mobph doctor --install</code></div>
+        <p>HTML 编辑器需要可选的 pywebview；不安装时会自动回退到 Tkinter 编辑器。</p>
       </details>
       <div class="download-panel">
         <div>
@@ -550,7 +552,7 @@
         <a class="doc-card" href="https://github.com/STDEgood/Mobph/blob/main/CHANGELOG.md" target="_blank" rel="noopener">
           <div class="arrow">↗</div>
           <h3>更新日志</h3>
-          <p>1.8.0 首个公开版本，1.9.0 桌面编辑器、环境自动安装与 Windows 集成。</p>
+          <p>1.8.0 首个公开版本，1.9.0 桌面编辑器与环境自动安装，1.10.0 HTML/WebView2 编辑器与构建反馈重做。</p>
         </a>
         <a class="doc-card" href="https://github.com/STDEgood/Mobph" target="_blank" rel="noopener">
           <div class="arrow">↗</div>
@@ -565,7 +567,7 @@
         </details>
         <details>
           <summary>支持哪些平台？</summary>
-          <p>编译器与桌面编辑器可运行在 Windows、macOS、Linux；当前编译目标只有 Android，其他平台前缀会被语义检查拒绝。</p>
+          <p>编译器与桌面编辑器可运行在 Windows、macOS、Linux；Windows 上 HTML 界面依赖 WebView2，缺失时自动回退到 Tkinter。当前编译目标只有 Android，其他平台前缀会被语义检查拒绝。</p>
         </details>
         <details>
           <summary>怎么生成正式发布包？</summary>
@@ -592,7 +594,7 @@
       </div>
       <div class="foot-links">
         <a href="https://github.com/STDEgood/Mobph" target="_blank" rel="noopener">源码</a>
-        <a href="https://github.com/STDEgood/Mobph/releases/download/v1.9.0/Mobph-Setup-1.9.0.exe" target="_blank" rel="noopener">下载</a>
+        <a href="https://github.com/STDEgood/Mobph/releases/download/v1.10.0/Mobph-Setup-1.10.0.exe" target="_blank" rel="noopener">下载</a>
         <a href="https://github.com/STDEgood/Mobph/blob/main/mobph/README.md" target="_blank" rel="noopener">文档</a>
         <a href="index.html">返回 YiStarLine 官网</a>
       </div>
